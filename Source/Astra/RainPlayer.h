@@ -4,6 +4,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/HUD.h"
+#include "MovieRenderPipelineDataTypes.h"
 #include "RainPlayer.generated.h"
 
 UCLASS()
@@ -33,6 +34,13 @@ public:
     bool IsChecking() const { return !Check.IsEmpty() && !bTestControls; }
     float GetRain() const { return Rain; }
     bool HasHelp() const { return bHelp; }
+    bool InFilm() const { return bPlaying || bRendering; }
+    bool IsEncoding() const { return bRendering; }
+    float FilmSeconds() const;
+    UPROPERTY(Transient)
+    TObjectPtr<class UMoviePipelineExecutorJob> EncodingJob;
+    FString FilmNote;
+    float FilmNoteTime = 0.f;
     float PromptAge = 0.f;
 
 protected:
@@ -41,9 +49,40 @@ protected:
     void SetRain(float Value);
     void UpdateCheck(float Dt);
     void ProbeControls(APlayerController* PC);
+    void ProbeFilm(APlayerController* PC);
+    void StartFilm(APlayerController* PC,bool Render);
+    void ExitFilm();
+    void ReturnToStreet(bool Succeeded);
+    void FilmError(const FString& Reason);
+    bool PrepareFilmSound();
+    void RestoreFilmSound();
+    TSharedPtr<struct FRainOffline> FilmSound;
+
+    UFUNCTION()
+    void OnFilmEnd();
+
+    UFUNCTION()
+    void OnExportEnd(struct FMoviePipelineOutputData Results);
+
+    UPROPERTY(Transient)
+    TObjectPtr<class ULevelSequence> Journey;
+    UPROPERTY(Transient)
+    TObjectPtr<class ALevelSequenceActor> Playback;
+
+    FRotator ReturnAim;
+    FString ExportPath;
+    bool bPlaying = false;
+    bool bRendering = false;
+    bool bCancel = false;
+    bool bFilmProbe = false;
+    bool bLastFilmSuccess = false;
+    int32 TakeCount = 0;
+    int32 MovieStart = 0;
+    int32 MovieFinish = -1;
     void CheckCamera(FMinimalViewInfo& Result) const;
 
     bool bTestControls = false;
+    FVector2D ProbePointer = FVector2D(-1.,-1.);
     int32 TestErrors = 0;
     bool bDrone = false;
     bool bHelp = false;

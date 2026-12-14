@@ -5,6 +5,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
 #include "MarketPoints.h"
@@ -88,7 +89,7 @@ namespace RainGrid
             Batch.Transforms.Emplace(FRotator(Tilt,Yaw,0),Pos*100.,Scale);
             Batch.Selectors.Add(Selector);
             Batch.Cull = FMath::Max(Batch.Cull,Cull);
-            if (Asset==TEXT("Blade") || Asset==TEXT("Crest") || Asset==TEXT("Lintel") || Asset==TEXT("Mural"))
+            if (Asset.StartsWith(TEXT("Blade")) || Asset.StartsWith(TEXT("Crest")) || Asset==TEXT("Lintel") || Asset==TEXT("Mural"))
             {
                 ++Signs;
             }
@@ -109,9 +110,22 @@ namespace RainGrid
             ++Solids;
         }
 
-        void Pool(const FVector& Pos, FColor Color, float Lumens, float Distance, float Radius=.18f, float Length=.14f, float Range=53.f, float Scatter=.58f)
+        void Pool(const FVector& Pos, FColor Color, float Lumens, float Distance, float Radius=.18f, float Length=.14f, float Range=53.f, float Scatter=.58f, bool Canopy=false, double Yaw=0.)
         {
-            UPointLightComponent* C = Component<UPointLightComponent>(TEXT("Spill"));
+            UPointLightComponent* C;
+            if (Canopy)
+            {
+                USpotLightComponent* Down = Component<USpotLightComponent>(TEXT("Canopy"));
+                // Aim toward the counter, keeping the outer lobe off the canvas above it.
+                Down->SetRelativeRotation(FRotator(-71.,Yaw-90.,0.));
+                Down->SetInnerConeAngle(68.f);
+                Down->SetOuterConeAngle(85.f);
+                Lumens *= .564f;
+                Radius = .286f;
+                Length = .64f;
+                C = Down;
+            }
+            else C = Component<UPointLightComponent>(TEXT("Spill"));
             C->SetMobility(EComponentMobility::Movable);
             C->SetRelativeLocation(Pos*100.);
             C->SetCastShadows(false);
@@ -150,7 +164,8 @@ namespace RainGrid
                 C->SetCanEverAffectNavigation(false);
                 C->SetNumCustomDataFloats(1);
                 C->SetCastShadow(Entry.Key!=TEXT("Skydome") && Entry.Key!=TEXT("Stripe") &&
-                    Entry.Key!=TEXT("Ochre") && Entry.Key!=TEXT("FogBank") && !Entry.Key.StartsWith(TEXT("Distant")));
+                    Entry.Key!=TEXT("Ochre") && Entry.Key!=TEXT("FogBank") && Entry.Key!=TEXT("Aurelia") &&
+                    !Entry.Key.StartsWith(TEXT("Distant")));
                 C->bAffectDistanceFieldLighting = Mesh->GetSourceModel(0).BuildSettings.DistanceFieldResolutionScale > 0.f;
                 if (Batch.Cull>0) C->SetCullDistances(Batch.Cull*83,Batch.Cull*100);
                 C->AddInstances(Batch.Transforms,false,false,false);
@@ -188,7 +203,7 @@ namespace RainGrid
                 for (int32 I=0;I<16;++I)
                 {
                     const double XX = -30.+I*4.;
-                    Put(TEXT("Kerb"),Base+FVector(XX,S*LaneEdge,0),Yaw,Unit,0,95);
+                    Put((I==0 || I==15)?TEXT("KerbEnd"):TEXT("Kerb"),Base+FVector(XX,S*LaneEdge,0),Yaw,Unit,0,95);
                     if (I%4==0) Put(TEXT("Manhole"),Base+FVector(XX-1.13,S*3.105,0),Yaw+XX,Unit,0,69);
                     if (Base.Size2D()<124. && I%3!=2)
                     {
@@ -273,7 +288,8 @@ namespace RainGrid
             {
                 const double T = (J+.5)/15.;
                 const FVector Q = Frame.TransformPosition(FVector(T*Width,0,-4.*T*(1.-T)*.86-.342-.239*Scale));
-                Put(Variant(TEXT("Lantern"),J%5==2 ? 1 : Style),Q,Yaw,FVector(Scale),0,127);
+                const float Sleeve = float((J*5+Style*7)%16)+(.04f+.059f*J);
+                Put(Variant(TEXT("Lantern"),J%5==2 ? 1 : Style),Q,Yaw+8.*FMath::Sin(J*2.),FVector(Scale),Sleeve,127);
             }
         }
 
@@ -308,6 +324,29 @@ namespace RainGrid
             Pool(FVector(95.315,3.818,5.893),Sodium,1935.f,14.28f,1.f,2.2f,147.f,2.42f);
             Pool(FVector(-8.93,4.49,24.38),Rose,1793.f,16.1f,1.22f,3.39f,181.f,1.36f);
             Pool(FVector(18.411,-4.45,22.51),Skylight,2190.f,19.1f,1.61f,4.2f,165.f,1.55f);
+        }
+
+        void SkyGallery()
+        {
+            // Continue the aquarium display above the station quarter. The top
+            // and bottom of the group sit between express lanes at 74.7/119.3 m.
+            Put(TEXT("SkyLens"),FVector(15.381,-6.953,88.39),0,Unit,10.346f);
+            Put(TEXT("SkyLens"),FVector(15.381,6.953,88.39),180.,Unit,18.761f);
+            for (double D : {-1.,1.})
+            {
+                Pool(FVector(15.381,5.624*D,88.53),Skylight,3193.f,13.f,1.223f,6.43f,106.f,2.49f);
+            }
+            auto Image = [&](double X,double Y,double Z,float Scale,int32 Index)
+            {
+                Put(TEXT("Aurelia"),FVector(X,Y,Z),0,FVector(Scale),float(Index)+Scale,195);
+            };
+            Image(15.331,-.96,94.56,.981f,1);
+            Image(7.32,2.92,100.341,.521f,2);
+            Image(24.06,2.18,89.279,.632f,6);
+            Image(10.42,3.61,85.148,.318f,3);
+            Image(27.86,-3.76,90.691,.292f,5);
+            Pool(FVector(15.31,-.289,95.91),Skylight,7846.f,21.f,3.83f,3.94f,129.f,2.08f);
+            Pool(FVector(7.199,1.318,100.58),Rose,3650.f,14.1f,1.642f,2.47f,113.f,1.772f);
         }
 
         void Tower(const FVector& Centre, const FVector& Half, FRandomStream& Stream, int32 Kind, bool Detailed)
@@ -359,7 +398,28 @@ namespace RainGrid
                 const FVector Size(Width/20.,Depth/20.,1.);
                 const double Tint = Stream.FRandRange(.01f,.991f);
                 const int32 Crown = Round ? 3 : (Kind==5 ? 4 : (Kind==6 || Tint<.41 ? 5 : Stream.RandRange(0,2)));
-                Put(Variant(TEXT("Crown"),Crown),Top,0,Size,Tint);
+                // The last camera looks across the service street at the round
+                // interchange. Leave the neighbouring projection sockets intact.
+                const bool Interchange = FMath::IsNearlyEqual(Centre.X,16.875,.01) &&
+                    FMath::IsNearlyEqual(Centre.Y,45.125,.01);
+                const bool Lounge = Round && !Station && (Interchange || (Height<265. && Tint>.712));
+                const bool Depot = Crown<3 && (Station || (Crown==1 && Tint<.696));
+                if (Depot)
+                    Put(TEXT("Exchange"),Top,0,Size,Tint);
+                else
+                    Put(Variant(TEXT("Crown"),Crown),Top,0,Size,Tint);
+                if (Lounge)
+                {
+                    // The occupied floors end below 300 m. Only the steel
+                    // crown and aviation lamps may clear that height.
+                    const double Stretch = FMath::Clamp((299.8-Height-8.039)/12.,.55,1.);
+                    Put(TEXT("LanternDeck"),Top+FVector(0,0,8.039),0,FVector(Size.X,Size.Y,Stretch),Tint+37.f);
+                    if (Interchange)
+                    {
+                        Pool(Top+FVector(-2.137,-3.811,10.801),Sodium,1249.f,12.31f,1.76f,1.47f,170.f,2.37f);
+                        Pool(Top+FVector(3.73,2.81,20.87),Skylight,4336.f,20.5f,2.47f,2.84f,183.f,3.8f);
+                    }
+                }
                 if (Crown==5)
                 {
                     Put(Variant(TEXT("Plant"),Stream.RandRange(0,1)),Top+Size*FVector(4.614,-4.396,1.31),0,Size);
@@ -367,13 +427,21 @@ namespace RainGrid
                     if (Tint<.626)
                         Put(TEXT("Uplink0"),Top+Size*FVector(-.124,8.936,1.686),0,Size,Stream.FRandRange(.1f,31.84f));
                 }
-                if (Crown==4 || (Crown==3 && Station) || (Crown<3 && Tint>.71))
+                const bool Tall = Crown==4 || (Crown==3 && Station) || (Crown<3 && Tint>.71);
+                if (Tall || Crown!=3)
                 {
-                    Put(TEXT("Spire"),Top+FVector(0,0,Crown==4?14.41:6.288),0,FVector(Size.X,Size.Y,Stream.FRandRange(.44f,1.135f)),Tint);
-                }
-                else if (Crown!=3)
-                {
-                    Put(TEXT("Aerial"),Top+Size*FVector(-3.29,-2.833,5.97),0,FVector(1.,1.,Stream.FRandRange(.41f,1.17f)));
+                    // Keep exactly the same one random draw for either cap.
+                    const float Stretch = Tall ? Stream.FRandRange(.44f,1.135f) : Stream.FRandRange(.41f,1.17f);
+                    if (Depot)
+                        Put(TEXT("Mast0"),Top+Size*FVector(1.714,0,12.98),0,FVector(Size.X,Size.Y,.56+.337*Stretch),Tint);
+                    else if (Tall)
+                    {
+                        const bool Pair = Crown==4 && (Centre.X<30. || Tint<.21);
+                        Put(Pair?TEXT("Mast0"):TEXT("Spire"),Top+FVector(0,0,Crown==4?14.41:6.288),
+                            0,FVector(Size.X,Size.Y,Stretch),Tint);
+                    }
+                    else
+                        Put(TEXT("Aerial"),Top+Size*FVector(-3.29,-2.833,5.97),0,FVector(1.,1.,Stretch));
                 }
             }
             else
@@ -558,10 +626,14 @@ namespace RainGrid
             {
                 return Frame.TransformPosition(FVector(X*W,Y,Z+PaveZ));
             };
-            auto Tile = [&](int32 Count)
+            auto Tile = [&](int32 Count, int32 Key=INDEX_NONE)
             {
-                return R.RandRange(0,Count-1)+R.FRandRange(.01f,.99f);
+                // Always draw both values. Repainting one shop must leave all
+                // the later placements, fixture ages and clock offsets intact.
+                const float Value = R.RandRange(0,Count-1)+R.FRandRange(.01f,.99f);
+                return Key==INDEX_NONE ? Value : float(Key)+FMath::Frac(Value);
             };
+            int32 Bay=INDEX_NONE;
 
             int32 Type = R.RandRange(0,7);
             if (Hero)
@@ -573,6 +645,7 @@ namespace RainGrid
                 };
                 const int32 N = FMath::Clamp(FMath::RoundToInt((Frame.GetLocation().X+29.475)/5.361),0,11);
                 Type = Speciality[Frame.GetLocation().Y>0?1:0][N];
+                Bay = N + (Frame.GetLocation().Y>0?12:0);
             }
             const double Cx = Frame.GetLocation().X;
             const double Cy = Frame.GetLocation().Y;
@@ -595,14 +668,62 @@ namespace RainGrid
             if (Kitchen)
             {
                 Owner->SteamSockets.Add(P(-1.76,.02,1.543)*100.);
+                if (Close && (Hero || Alley || (Seed&3)!=0))
+                {
+                    // Match the recess, burner and chairs in architecture.counter.
+                    Owner->Kitchens.Emplace(FRotator(0,Yaw+90.,0),P(-1.391,-.592,.101)*100.,FVector(1.,W,1.));
+                    if (!Narrow && (Hero || (Seed&7)==3))
+                    {
+                        const bool NearCamera = Hero && Cy<0 && Cx< -12. && Cx> -16.;
+                        if (NearCamera || (Seed&1))
+                        {
+                            const double Seat = NearCamera || (Seed&2) ? .56 : -.19;
+                            Owner->Diners.Emplace(FRotator(0,Yaw-90.,0),P(Seat,.705,.829)*100.);
+                        }
+                    }
+                }
                 Box(P(-.42,.478,.481),FVector(3.47*W,.982,.958),Yaw);
             }
+            // The overhang and the precipitation mask use the same profile.
+            // Uncovered windows still have a recess behind the shop plane.
+            static constexpr double Projection[6] = {1.6,1.31,1.03,1.23,1.55,.986};
+            const double Depth = Canopy ? Projection[Hood] : .032;
+            const FVector A = P(-2.471,-2.75,0.)*100.;
+            const FVector B = P(2.471,Depth,0.)*100.;
+            Owner->Shelters.Emplace(FMath::Min(A.X,B.X),FMath::Min(A.Y,B.Y),FMath::Max(A.X,B.X),FMath::Max(A.Y,B.Y));
             if (Canopy)
             {
                 Put(Variant(TEXT("Awning"),Hood),P(0,0,3.024),Yaw,FVector(W,1,1),0,123);
-                Owner->DripSockets.Add(P(.37,1.17,2.49)*100.);
+                // See Tools/shelter.py. The rivulet breaks over the stitched hem.
+                const double Drop = Depth*(Hood%3 ? .338 : .229);
+                Owner->DripSockets.Add(P(.37,Depth+.018,3.024-Drop-.179)*100.);
             }
-            const float Heading = Tile(32);
+            // On the tracking shot each of the 24 shops gets its own family.
+            // The lower blades occupy distinct slots modulo 32. Offsetting
+            // by an odd number of pages keeps all four faces per bay unique.
+            static constexpr int32 Names[24] = {
+                23,1,19,28,16,6,20,27,12,18,11,14, 8,0,3,15,29,21,24,5,4,9,22,26
+            };
+            static constexpr int32 SignsAlongStreet[24] = {
+                14,99,15,82,24,109,71,5,65,106,91,40, 58,76,51,52,92,17,107,6,54,96,68,30
+            };
+            static constexpr int32 ShopMarks[24] = {
+                46,49,8,50,41,35,33,13,17,31,32,36, 10,45,54,21,39,1,47,60,5,62,57,23
+            };
+            auto Lettering = [&](int32 Row)
+            {
+                if (Hero) return (SignsAlongStreet[Bay]+(Bay%2 ? 96 : 32)*Row)%128;
+                // Elsewhere the selector still chooses the tile. Vary
+                // chassis separately so adjacent ads share neither outline nor age.
+                return int32((uint32(Seed)>>(4+Row*5))&127u);
+            };
+            auto Chassis = [](int32 Graphic)
+            {
+                if (Graphic<64) return TEXT("Blade");
+                const int32 Page=(Graphic-64)/8;
+                return (Page==0 || Page==7 || Page==4) ? TEXT("BladeArc") : TEXT("BladeStep");
+            };
+            const float Heading = Tile(32,Hero ? Names[Bay] : INDEX_NONE);
             Put(TEXT("Lintel"),P(0,Setback+.172,3.566),Yaw,FVector(W*.98,1.,.961),Heading);
             for (int32 Floor=0;Floor<4;++Floor)
             {
@@ -635,18 +756,24 @@ namespace RainGrid
                 {
                     const double H = First+4.934*J;
                     Put(TEXT("Arm"),P(X,Offset-.221,H),Yaw,Unit,0,131);
-                    Put(TEXT("Blade"),P(X,Offset+.604,H),Yaw-90.+R.FRandRange(-2.f,2.f),
-                        FVector(R.FRandRange(.855f,1.17f)*(Narrow?.58:1.),1.,R.FRandRange(.88f,1.02f)),Tile(64),219,R.FRandRange(-.54f,.54f));
+                    const int32 Face=Lettering(J);
+                    Put(Chassis(Face),P(X,Offset+.604,H),Yaw-90.+R.FRandRange(-2.f,2.f),
+                        FVector(R.FRandRange(.855f,1.17f)*(Narrow?.58:1.),1.,R.FRandRange(.88f,1.02f)),
+                        Tile(64,Hero?Face%64:INDEX_NONE),219,R.FRandRange(-.54f,.54f));
                 }
             }
             if (R.FRand()<.78f)
             {
-                Put(TEXT("Crest"),P(-1.99,.998,R.FRandRange(3.064f,4.964f)),Yaw-90.,FVector(.83,.81,.85),Tile(32),154);
+                const int32 Mark=Hero?ShopMarks[Bay]:int32(uint32(Seed)>>26);
+                Put(Mark>=32?TEXT("CrestCoin"):TEXT("Crest"),P(-1.99,.998,R.FRandRange(3.064f,4.964f)),
+                    Yaw-90.,FVector(.83,.81,.85),Tile(32,Hero?Mark%32:INDEX_NONE),154);
             }
             if (R.FRand()<.71f)
             {
                 const double Stretch=R.FRandRange(.69f,1.27f);
-                Put(TEXT("Blade"),P(-1.393,Storey==1?.493:1.264,R.FRandRange(10.f,14.47f)),Yaw,FVector(W*1.33,1.,Stretch),Tile(64),243);
+                const int32 Face=Lettering(3);
+                Put(Chassis(Face),P(-1.393,Storey==1?.493:1.264,R.FRandRange(10.f,14.47f)),Yaw,
+                    FVector(W*1.33,1.,Stretch),Tile(64,Hero?Face%64:INDEX_NONE),243);
             }
             if (Close)
             {
@@ -655,7 +782,12 @@ namespace RainGrid
                     for (int32 J=0;J<4;++J)
                     {
                         const int32 Tint = (Hood+Number)%3;
-                        Put(Variant(TEXT("Lantern"),Tint),P(-1.82+J*.822,1.102,2.105+.075*FMath::Sin(J*2.)),Yaw,Unit,0,80);
+                        const double Height=2.068+.061*FMath::Sin(J*2.);
+                        const double Span=.944+.07*FMath::Cos(J*9.+Hood);
+                        const int32 Stamp=(FMath::FloorToInt(Heading)+J*3)%16;
+                        const float Stain=float(.528+.424*FMath::Sin(Hood+J*4.1));
+                        Put(Variant(TEXT("Lantern"),Tint),P(-1.82+J*.822,1.102,Height),Yaw+9.*FMath::Cos(Number+J*1.2),
+                            FVector(Span,Span,(2.586-Height)/.563),Stamp+Stain,80);
                     }
                     Put(TEXT("Board"),P(1.918,.831,.01),Yaw-13.,Unit,Heading,61);
                 }
@@ -665,7 +797,9 @@ namespace RainGrid
                     for (int32 J=0;J<N;++J)
                     {
                         const double V = Type==4 ? -1.571+J*1.037 : 1.3;
-                        Put(Variant(TEXT("Vend"),(Number+J)%3),P(V,.507,.01),Yaw,Unit,Tile(32),101);
+                        const float Stock = Tile(32);
+                        Put(Variant(TEXT("Vend"),(Number+J)%3),P(V,.507,.01),Yaw,Unit,Stock,101);
+                        Put(TEXT("CasePane"),P(V,.507,.01),Yaw,Unit,Stock,74);
                         Box(P(V,.493,.897),FVector(.981,.944,1.79),Yaw);
                     }
                     Put(TEXT("Crates"),P(-.115,.693,.008),Yaw+7.,Unit,0,61);
@@ -721,7 +855,7 @@ namespace RainGrid
             if (Hero)
             {
                 const FColor Tone = Kitchen ? Sodium : (Type==4 ? Skylight : (Type==2 ? WarmWhite : CoolWhite));
-                Pool(P(-.29,.842,2.351),Tone,Kitchen ? 197.f:141.f,5.9f,.212f,1.743f,78.f,.74f);
+                Pool(P(-.29,.842,2.351),Tone,Kitchen ? 197.f:141.f,5.9f,.212f,1.743f,78.f,.74f,Canopy,Yaw);
                 if (Number%2==0)
                 {
                     const FColor Side = R.FRand()<.41f ? Rose : (R.FRand()<.63f ? Skylight : Mint);
@@ -843,6 +977,7 @@ namespace RainGrid
             }
 
             EastGate();
+            SkyGallery();
             if (!Rings)
             {
                 // The short view into the next two podiums already needs a lit ground floor.

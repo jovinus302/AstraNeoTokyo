@@ -1,0 +1,41 @@
+{
+  "frames": 156,
+  "sheet_indices": [
+    0,
+    8,
+    16,
+    24,
+    33,
+    41,
+    49,
+    57,
+    65,
+    73,
+    82,
+    90,
+    98,
+    106,
+    114,
+    122,
+    131,
+    139,
+    147,
+    155
+  ],
+  "cycles": {
+    "3": {
+      "samples": 207,
+      "seconds": 8.583,
+      "shoulder_to_wrist_m": [
+        0.21806,
+        0.30268
+      ],
+      "max_contact_error_m": 0.0,
+      "max_total_length_error_m": 0.0,
+      "mouth_clearance_m": [
+        0.0,
+        0.21243
+      ]
+    }
+  }
+}

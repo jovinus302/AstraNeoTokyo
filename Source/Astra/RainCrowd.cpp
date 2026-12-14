@@ -91,6 +91,7 @@ namespace Promenade
     static void Draw(FCityMotion& City,const FGuest& Person,FVector Base,double Yaw,double Distance,double Walk)
     {
         static const FName Clothes[]={TEXT("Ped0"),TEXT("Ped1"),TEXT("Ped2"),TEXT("Ped3"),TEXT("Ped4")};
+        static const FName Faces[]={TEXT("PedHead0"),TEXT("PedHead1"),TEXT("PedHead2"),TEXT("PedHead3"),TEXT("PedHead4")};
         const double Phase=FMath::Frac(Distance/(Person.Scale*Person.Stride)+Person.Start);
         const double Radians=Phase*UE_DOUBLE_TWO_PI;
         const double Idle=FMath::Sin(City.T*1.65+Person.Offset*5.342);
@@ -103,6 +104,15 @@ namespace Promenade
         const FVector Pivot(0.,.022*Sway,HipZ);
         const FRotator Upper(-1.27-2.13*Walk+.321*Idle,4.69*Twist+Idle*1.72,1.69*Sway+.43*Idle);
         const FTransform Coat(Upper,Pivot,FVector(Person.Girth,Person.Girth,1.));
+        // Keep the neck in the collar while the head briefly leads the gait,
+        // glances down and turns toward either side of the street.
+        const double Focus=Person.Offset+City.T*(.577+.121*FMath::Cos(Person.Offset));
+        const double Interest=FMath::SmoothStep(.427,.913,FMath::Sin(Focus));
+        const double Look=22.1*Interest*FMath::Sin(Focus*.489+Person.Offset*2.843);
+        const FRotator Gaze(-4.3+.762*Idle-5.7*FMath::Sin(Focus*1.39)-1.1*Twist,
+            Look+3.1*Idle-3.81*Twist,-1.16*Sway+1.431*FMath::Cos(Focus));
+        const FTransform Head(Gaze,FVector(.078,.0,.646),FVector(.97,.976,1.));
+        City.Place(Faces[Person.Model],Head*Coat*Ground,Person.Dye);
         City.Place(Clothes[Person.Model],Coat*Ground,Person.Dye);
         if (Person.Model==1 || Person.Model==4)
             City.Place(Person.Model==1 ? TEXT("PVC1") : TEXT("PVC4"),Coat*Ground,Person.Dye);

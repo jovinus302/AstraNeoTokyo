@@ -3,6 +3,9 @@
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "Misc/CommandLine.h"
+#include "Engine/World.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 
 namespace Monsoon
 {
@@ -58,7 +61,73 @@ struct FRainWeather
     FVector LastSearch = FVector(1.e8);
     int32 Mask = 63;
     bool Diagnostics = false;
+    bool OpenSky = false;
+    int32 Covered = 0;
+    int32 MaxCovered = 0;
     double NextReport = .964;
+    TWeakObjectPtr<UMaterialParameterCollectionInstance> Surface;
+    float LastRate = -1.f;
+    float Film = -1.f;
+
+    // Near drops and splashes fade out at 12.36 m. Include the one-metre
+    // search interval and wind drift so a shelter enters outside that range.
+    void Shelters(const FVector& Eye,const TArray<FVector4>& Sites)
+    {
+        auto* Instance=Surface.Get();
+        if (!Instance || OpenSky) return;
+        TArray<TPair<double,int32>,TInlineAllocator<24>> Near;
+        if (Eye.Z<1750.)
+        {
+            for (int32 I=0;I<Sites.Num();++I)
+            {
+                const FVector4& R=Sites[I];
+                const double X=Eye.X-FMath::Clamp(Eye.X,R.X,R.Z);
+                const double Y=Eye.Y-FMath::Clamp(Eye.Y,R.Y,R.W);
+                const double D=X*X+Y*Y;
+                if (D<1440.*1440.) Near.Emplace(D,I);
+            }
+            Near.Sort([](const auto& A,const auto& B){return A.Key<B.Key;});
+        }
+        MaxCovered=FMath::Max(MaxCovered,Near.Num());
+        const int32 N=FMath::Min(Near.Num(),ARainDistrict::CoverLimit);
+        for (int32 I=0;I<FMath::Max(N,Covered);++I)
+        {
+            FLinearColor Box(1000.f,1000.f,-1000.f,-1000.f);
+            if (I<N)
+            {
+                const FVector4& R=Sites[Near[I].Value];
+                Box=FLinearColor(R.X,R.Y,R.Z,R.W);
+            }
+            Instance->SetVectorParameterValue(ARainDistrict::CoverSlot(I),Box);
+        }
+        Covered=N;
+    }
+
+    void Wetness(float Rain, float Dt)
+    {
+        auto* Instance = Surface.Get();
+        if (!Instance) return;
+        const float Previous = Film;
+        if (Film<0.f) Film = Rain;
+        // The changing sky affects ripples now. Filled hollows recharge
+        // faster than they drain. The base course remains wet in drizzle.
+        const float Response = Rain>Film ? 1.31f : .642f;
+        Film = FMath::Lerp(Film,Rain,1.f-FMath::Exp(-Dt*Response));
+        if (FMath::Abs(Rain-Film)<.0005f) Film=Rain;
+        if (Rain!=LastRate)
+        {
+            Instance->SetScalarParameterValue(TEXT("RainLevel"),Rain);
+            LastRate=Rain;
+        }
+        if (Previous!=Film) Instance->SetScalarParameterValue(TEXT("WetFilm"),Film);
+        if (Diagnostics && (Previous!=Film || Previous<0.f))
+        {
+            float Rate=-1.f, Water=-1.f;
+            Instance->GetScalarParameterValue(TEXT("RainLevel"),Rate);
+            Instance->GetScalarParameterValue(TEXT("WetFilm"),Water);
+            UE_LOG(LogTemp,Display,TEXT("ASTRA_SURFACE rain=%.4f water=%.4f"),Rate,Water);
+        }
+    }
 
     void Streets(const FVector& Eye, const TArray<FVector>& Sources, Monsoon::ELayer Type, bool Search, float Rain)
     {
@@ -125,8 +194,14 @@ void ARainLife::StartWeather()
 {
     using namespace Monsoon;
     Weather = MakeShared<FRainWeather>();
+    auto* Params=LoadObject<UMaterialParameterCollection>(nullptr,TEXT("/Game/Astra/Surface/MPC_Shower.MPC_Shower"));
+    if (Params) Weather->Surface = GetWorld()->GetParameterCollectionInstance(Params);
+    if (!Weather->Surface.IsValid()) UE_LOG(LogTemp,Error,TEXT("ASTRA_MISSING MPC_Shower"));
     FParse::Value(FCommandLine::Get(),TEXT("RainMask="),Weather->Mask);
     Weather->Diagnostics = FParse::Param(FCommandLine::Get(),TEXT("WeatherTrace"));
+    Weather->OpenSky = FParse::Param(FCommandLine::Get(),TEXT("OpenSky"));
+    if (Weather->OpenSky && Weather->Surface.IsValid())
+        Weather->Surface->SetVectorParameterValue(ARainDistrict::CoverSlot(0),FLinearColor(1.e6f,1.e6f,-1.e6f,-1.e6f));
     int32 Total = 0;
     for (int L=0;L<Count;++L)
     {
@@ -165,6 +240,7 @@ void ARainLife::UpdateWeather(float Dt)
     using namespace Monsoon;
     if (!Weather || !District) return;
     auto& W = *Weather;
+    W.Wetness(Rain,Dt);
     const float Strength = Rain*(.68f+.32f*Rain);
     auto Cells = [&](double Size,auto Callback)
     {
@@ -183,23 +259,23 @@ void ARainLife::UpdateWeather(float Dt)
         {
             const int32 Index = I+9*((Z%2+2)%2);
             const FVector Pos(X-26.,Y+13.,Z*1950.+321.);
-            const float Rate = (Pos.Z< -920.) ? 0.f : 277.f+4240.f*Strength;
+            const float Rate = (Pos.Z< -920.) ? 0.f : 294.f+9510.f*Strength;
             W.Pool[Drops][Index].Place(Pos,Rate,FLinearColor(.437f,.518f,.669f)*(.58f+.536f*Rain));
         }
     });
     Cells(3300.,[&](int32 I,double X,double Y)
     {
         W.Pool[Sheet][I].Place(FVector(X,Y,Eye.Z+343.),16.f+188.f*Strength,
-            FLinearColor(.084f,.137f,.196f)*(.28f+.83f*Rain));
+            FLinearColor(.103f,.164f,.246f)*(.28f+.94f*Rain));
     });
     W.Pool[Mist][0].Place(Eye+FVector(0,0,142.),11.f+67.f*Strength,
         FLinearColor(.023f,.041f,.079f)*(.31f+.813f*Rain));
 
-    const float Rate = (Eye.Z>1630.) ? 0.f : 67.f+1069.f*Strength;
-    const FLinearColor Spray(.553f,.651f,.782f);
+    const float Rate = (Eye.Z>1630.) ? 0.f : 67.f+1423.f*Strength;
+    const FLinearColor Spray(.472f,.559f,.681f);
     Cells(860.,[&](int32 I,double X,double Y)
     {
-        W.Pool[Impact][I].Place(FVector(X,Y,3.13),Rate,Spray);
+        W.Pool[Impact][I].Place(FVector(X,Y,2.79),Rate,Spray);
     });
     const double Walk = FMath::GridSnap(Eye.Y,6400.);
     for (int I=0;I<3;++I)
@@ -208,17 +284,21 @@ void ARainLife::UpdateWeather(float Dt)
         const int32 K=(X%3+3)%3;
         for (int Side=0;Side<=1;++Side)
         {
-            W.Pool[Impact][9+K+3*Side].Place(FVector(X*860.,Walk+(Side?541.:-541.),15.51),
+            W.Pool[Impact][9+K+3*Side].Place(FVector(X*860.,Walk+(Side?541.:-541.),15.17),
                 Rate*.291f,Spray,0.,FVector(1.,.311,1.));
         }
     }
     const bool Search = FVector::DistSquared(W.LastSearch,Eye)>FMath::Square(97.);
-    if (Search) W.LastSearch=Eye;
+    if (Search)
+    {
+        W.LastSearch=Eye;
+        W.Shelters(Eye,District->Shelters);
+    }
     W.Streets(Eye,District->SteamSockets,Vapour,Search,Rain);
     W.Streets(Eye,District->DripSockets,Runoff,Search,Rain);
     if (W.Diagnostics && Seconds>=W.NextReport)
     {
-        FString Str;
+        FString Str=FString::Printf(TEXT(" shelters=%d peak=%d available=%d"),W.Covered,W.MaxCovered,District->Shelters.Num());
         for (int L=0;L<Count;++L)
         {
             int32 Active = 0;

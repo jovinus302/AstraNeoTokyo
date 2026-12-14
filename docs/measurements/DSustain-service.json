@@ -1,0 +1,143 @@
+{
+  "camera": "Variable-rate flight over 360.007 s, excluding warm-up and CSV flush",
+  "traffic": {
+    "loops": 11,
+    "drivers": 66,
+    "samples": 360,
+    "min_longitudinal_body_gap_m": 2.087,
+    "first_observed_stopped_at_light_s": 13.01,
+    "first_observed_yield_s": 9.02
+  },
+  "pedestrians": {
+    "routes": 30,
+    "walking": 311,
+    "stationary_and_crossing": 37,
+    "sampled_minimum_phase_separation_m": 2.03,
+    "sampled_active_crossings": 996,
+    "occupied_crossing_samples": 0,
+    "observed_street_heights_m": [
+      1.64,
+      1.83
+    ]
+  },
+  "rapid": {
+    "nose_crossings_s": [
+      34.7945,
+      64.7921,
+      94.792,
+      124.7944,
+      154.7924,
+      184.7924,
+      214.811,
+      244.8075,
+      274.7922,
+      304.8074,
+      334.8051,
+      364.7988
+    ],
+    "velocity_m_s": 19.2,
+    "intervals_s": [
+      29.9976,
+      29.9999,
+      30.0024,
+      29.998,
+      30.0,
+      30.0186,
+      29.9965,
+      29.9847,
+      30.0152,
+      29.9977,
+      29.9937
+    ]
+  },
+  "air": {
+    "corridors": 84,
+    "shuttles": 603,
+    "projectors": 16
+  },
+  "moving_meshes": {
+    "batches": 58,
+    "instances": 7230
+  },
+  "weather": {
+    "Drops": {
+      "max_active": 18,
+      "mean_requested_per_s": 176472
+    },
+    "Sheet": {
+      "max_active": 9,
+      "mean_requested_per_s": 1836
+    },
+    "Mist": {
+      "max_active": 1,
+      "mean_requested_per_s": 78
+    },
+    "Impact": {
+      "max_active": 15,
+      "mean_requested_per_s": 9501.6
+    },
+    "Runoff": {
+      "max_active": 22,
+      "mean_requested_per_s": 476.4
+    },
+    "Vapour": {
+      "max_active": 24,
+      "mean_requested_per_s": 236.5
+    }
+  },
+  "scope": "Spacing samples once per second on each type of circuit. Longitudinal distances do not measure lateral or crosswalk clearance. FX counts are registered emitters and requested rates, not per-pixel counts. Times are on the world clock. Audio gains are control values, not measured loudness.",
+  "altitude": {
+    "street_at_most_3m": {
+      "active_emitters": {
+        "samples": 84,
+        "mean": {
+          "Drops": 18,
+          "Sheet": 9,
+          "Mist": 1,
+          "Impact": 15,
+          "Runoff": 17.9405,
+          "Vapour": 23.8571
+        }
+      },
+      "audio_gains": {
+        "samples": 239,
+        "mean": {
+          "rain": 1.0,
+          "water": 0.6646,
+          "eaves": 0.428,
+          "kitchen": 0.0381,
+          "tyre": 0.284,
+          "rail": 0.1527,
+          "jet": 0.1415,
+          "wind": 0.1074
+        }
+      }
+    },
+    "air_at_least_150m": {
+      "active_emitters": {
+        "samples": 23,
+        "mean": {
+          "Drops": 18,
+          "Sheet": 9,
+          "Mist": 1,
+          "Impact": 0,
+          "Runoff": 0,
+          "Vapour": 0
+        }
+      },
+      "audio_gains": {
+        "samples": 66,
+        "mean": {
+          "rain": 1.0,
+          "water": 0.399,
+          "eaves": 0.0011,
+          "kitchen": 0.001,
+          "tyre": 0.001,
+          "rail": 0.001,
+          "jet": 0.1429,
+          "wind": 0.5558
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 """After-hours retail. All dimensions in metres. Frames, lofts, glasswork and overhead iron."""
 from foundry import *
+from streetpaper import bill
 
 
 def lightboxes():
@@ -123,8 +124,14 @@ def crossing():
     m.box((0,.017,0),(.84,.057,1.219),BONE,78,.007)
     for i in range(3):
         for j in range(3):
-            with m.local((-.257+i*.251,.052+.006*j,-.38+j*.378),(0,(i-1)*.057+(j-1)*.04,0)):
-                m.quad((0,0,0),X*.234,-Z*.367,WHITE,147,'Menu',(.996,.996),(i+.002,j+.002))
+            # Neighbourhood notices have pinned tops and loose bottom corners.
+            x=-.257+i*.251+.016*cos(3*i+j)
+            z=-.38+j*.378+.018*sin(i+2*j)
+            t=(i-1)*.074+(j-1)*.061
+            bill(m,(x,.052+.006*j,z),.229+.026*sin(i+j),.337+.024*cos(i-j),11*i+7*j,t,164,.022)
+            m.rod((x,.054+.006*j,z+.133),(x,.069+.006*j,z+.133),.009,RUST,141,n=8)
+    for j in range(6):
+        bill(m,(.393-j*.152,.08,-.56+.043*cos(2*j)),.142,.079,8*j+12,.153*cos(j),124,.007)
     m.save()
 
 

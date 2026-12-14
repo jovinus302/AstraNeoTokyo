@@ -1,0 +1,25 @@
+{
+  "frames": 1909,
+  "milliseconds": 44981.43,
+  "avg": 23.563,
+  "avg_fps": 42.44,
+  "p99": 28.479,
+  "low_mean": 29.792,
+  "low_fps": 33.57,
+  "worst_ms": 34.656,
+  "over_33": 1,
+  "peak_board_MiB": 3799,
+  "initial_board_MiB": 1420,
+  "board_samples": 218,
+  "peak_process_MiB": 2324.41,
+  "gpu_avg_ms": {
+    "GPUTime": 22.7463,
+    "GPU/LumenReflections": 10.566,
+    "GPU/TemporalSuperResolution": 2.0624,
+    "GPU/NaniteBasePass": 1.6129,
+    "GPU/NaniteVisBuffer": 1.2981,
+    "GPU/RenderDeferredLighting": 1.0336,
+    "GPU/VolumetricFog": 0.3917,
+    "GPU/Translucency": 0.4481
+  }
+}

@@ -1,0 +1,13 @@
+[2026.12.14-15.50.57:414][ 87]LogTemp: Display: ASTRA_MIX start old=1 new=2
+[2026.12.14-15.50.57:415][ 87]LogTemp: Display: ASTRA_EXPORT_START 3840x2160 output=Work/D21Retry/Astra_RainLine.mp4
+[2026.12.14-15.51.05:517][171]LogTemp: Display: ASTRA_INCOMPLETE renamed=1 path=Work/D21Retry/Astra_RainLine.mp4.partial
+[2026.12.14-15.51.05:517][171]LogTemp: Display: ASTRA_MIX end active=1 restored=1
+[2026.12.14-15.51.05:517][171]LogTemp: Display: ASTRA_EXPORT_END ok=0 bytes=5103276 shots=1 Work/D21Retry/Astra_RainLine.mp4
+[2026.12.14-15.51.05:632][177]LogTemp: Display: ASTRA_BACK take=1 expected=1 restored=1 mode=0
+[2026.12.14-15.51.06:043][184]LogTemp: Display: ASTRA_MIX start old=1 new=3
+[2026.12.14-15.51.06:043][184]LogTemp: Display: ASTRA_EXPORT_START 3840x2160 output=Work/D21Retry/Astra_RainLine_02.mp4
+[2026.12.14-15.51.39:653][566]LogTemp: Display: ASTRA_MIX end active=1 restored=1
+[2026.12.14-15.51.39:653][566]LogTemp: Display: ASTRA_EXPORT_END ok=1 bytes=35719415 shots=1 Work/D21Retry/Astra_RainLine_02.mp4
+[2026.12.14-15.51.39:744][571]LogTemp: Display: ASTRA_BACK take=2 expected=1 restored=1 mode=0
+[2026.12.14-15.51.42:153][633]LogTemp: Display: ASTRA_BACK take=3 expected=1 restored=1 mode=0
+[2026.12.14-15.51.42:522][639]LogTemp: Display: ASTRA_MOVIE_CHECK complete errors=0

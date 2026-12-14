@@ -9,8 +9,14 @@ public class Astra : ModuleRules
         PrivateDependencyModuleNames.AddRange(new [] {
             "Niagara", "LevelSequence", "MovieScene", "MovieSceneTracks", "CinematicCamera",
             "MovieRenderPipelineCore", "MovieRenderPipelineRenderPasses", "MovieRenderPipelineMP4Encoder",
-            "RHI", "RenderCore", "Slate", "SlateCore", "ImageWrapper"
+            "RHI", "RenderCore", "Slate", "SlateCore", "UMG", "ImageWrapper"
         });
+        // UE 5.9's MP4 output header includes the per-platform writer by short name.
+        // Match the Win64 module's include search path when configuring that output.
+        string writer = System.IO.Path.Combine(EngineDirectory,
+            "Plugins/MovieScene/MovieRenderPipeline/Source/MovieRenderPipelineMP4Encoder/Private");
+        PrivateIncludePaths.Add(writer);
+        PrivateIncludePaths.Add(System.IO.Path.Combine(writer,"Windows"));
         if (target.bBuildEditor)
         {
             PrivateDependencyModuleNames.AddRange(new [] {

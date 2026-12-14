@@ -1,0 +1,567 @@
+{
+  "map": "/Game/Maps/RainLine",
+  "seed": 620431,
+  "boxes": 2272,
+  "profile": "Pawn",
+  "radius_cm": 29.0,
+  "half_height_cm": 88.0,
+  "max_step_cm": 31.0,
+  "wider_radius_cm": 49.0,
+  "blocked_controls": {
+    "guard": {
+      "start_m": [
+        -22,
+        -1.7
+      ],
+      "end_m": [
+        -22,
+        -5.75
+      ],
+      "stopped_after_m": 2.305
+    },
+    "building": {
+      "start_m": [
+        -11,
+        -5.75
+      ],
+      "end_m": [
+        -11,
+        -12
+      ],
+      "stopped_after_m": 1.465
+    },
+    "rail_pier": {
+      "start_m": [
+        34,
+        -8
+      ],
+      "end_m": [
+        42,
+        -8
+      ],
+      "stopped_after_m": 4.484
+    },
+    "district_edge": {
+      "start_m": [
+        200,
+        0
+      ],
+      "end_m": [
+        206,
+        0
+      ],
+      "stopped_after_m": 3.444
+    }
+  },
+  "market": {
+    "length_m": 191.5,
+    "floor_samples": 777,
+    "wider_clear": 9,
+    "segments": [
+      {
+        "start_m": [
+          -24,
+          -1.7
+        ],
+        "end_m": [
+          -24,
+          -5.75
+        ],
+        "length_m": 4.05,
+        "samples": 18,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -24,
+          -5.75
+        ],
+        "end_m": [
+          0,
+          -5.75
+        ],
+        "length_m": 24.0,
+        "samples": 97,
+        "min_cm": 13.0,
+        "max_cm": 13.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          0,
+          -5.75
+        ],
+        "end_m": [
+          0,
+          -32
+        ],
+        "length_m": 26.25,
+        "samples": 106,
+        "min_cm": 13.0,
+        "max_cm": 13.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          0,
+          -32
+        ],
+        "end_m": [
+          34,
+          -32
+        ],
+        "length_m": 34.0,
+        "samples": 137,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          34,
+          -32
+        ],
+        "end_m": [
+          34,
+          -5.75
+        ],
+        "length_m": 26.25,
+        "samples": 106,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          34,
+          -5.75
+        ],
+        "end_m": [
+          30.64,
+          -5.75
+        ],
+        "length_m": 3.36,
+        "samples": 15,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          30.64,
+          -5.75
+        ],
+        "end_m": [
+          30.64,
+          5.75
+        ],
+        "length_m": 11.5,
+        "samples": 47,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          30.64,
+          5.75
+        ],
+        "end_m": [
+          -24,
+          5.75
+        ],
+        "length_m": 54.64,
+        "samples": 220,
+        "min_cm": 13.0,
+        "max_cm": 13.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -24,
+          5.75
+        ],
+        "end_m": [
+          -24,
+          -1.7
+        ],
+        "length_m": 7.45,
+        "samples": 31,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      }
+    ]
+  },
+  "district": {
+    "length_m": 8514.0,
+    "floor_samples": 34078,
+    "wider_clear": 22,
+    "segments": [
+      {
+        "start_m": [
+          -201,
+          -160
+        ],
+        "end_m": [
+          201,
+          -160
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          -128
+        ],
+        "end_m": [
+          201,
+          -128
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          -96
+        ],
+        "end_m": [
+          201,
+          -96
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          -64
+        ],
+        "end_m": [
+          201,
+          -64
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          -32
+        ],
+        "end_m": [
+          201,
+          -32
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          0
+        ],
+        "end_m": [
+          201,
+          0
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          32
+        ],
+        "end_m": [
+          201,
+          32
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          64
+        ],
+        "end_m": [
+          201,
+          64
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          96
+        ],
+        "end_m": [
+          201,
+          96
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          128
+        ],
+        "end_m": [
+          201,
+          128
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -201,
+          160
+        ],
+        "end_m": [
+          201,
+          160
+        ],
+        "length_m": 402.0,
+        "samples": 1609,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -200,
+          -186
+        ],
+        "end_m": [
+          -200,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -160,
+          -186
+        ],
+        "end_m": [
+          -160,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -120,
+          -186
+        ],
+        "end_m": [
+          -120,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -80,
+          -186
+        ],
+        "end_m": [
+          -80,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          -40,
+          -186
+        ],
+        "end_m": [
+          -40,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          0,
+          -186
+        ],
+        "end_m": [
+          0,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          34,
+          -186
+        ],
+        "end_m": [
+          34,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          80,
+          -186
+        ],
+        "end_m": [
+          80,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          120,
+          -186
+        ],
+        "end_m": [
+          120,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          160,
+          -186
+        ],
+        "end_m": [
+          160,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": 13.0,
+        "max_step_cm": 13.0,
+        "wider_clear": true
+      },
+      {
+        "start_m": [
+          200,
+          -186
+        ],
+        "end_m": [
+          200,
+          186
+        ],
+        "length_m": 372.0,
+        "samples": 1489,
+        "min_cm": -0.0,
+        "max_cm": -0.0,
+        "max_step_cm": 0.0,
+        "wider_clear": true
+      }
+    ]
+  },
+  "scope": "Static collision sweeps above the kerbs and ground samples at most 25 cm apart. Does not simulate locomotion, traffic or uncollidable props."
+}

@@ -4,6 +4,8 @@
 #include "Components/PostProcessComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Engine/Texture2D.h"
+#include "Misc/CommandLine.h"
 
 ARainLight::ARainLight()
 {
@@ -75,4 +77,33 @@ ARainLight::ARainLight()
     P.ReflectionMethod = EReflectionMethod::Lumen;
     P.bOverride_LumenMaxRoughnessToTraceReflections = true;
     P.LumenMaxRoughnessToTraceReflections = .39f;
+}
+
+void ARainLight::SetSpray(float Rain)
+{
+    int32 Glass=2;
+    FParse::Value(FCommandLine::Get(),TEXT("StreetLens="),Glass);
+    if (Glass<=0) return;
+
+    FPostProcessSettings& P = Grade->Settings;
+    P.bOverride_ColorContrast = true;
+    P.ColorContrast = FVector4(1.,1.,1.,1.08);
+    P.ColorSaturation = FVector4(1.,1.,1.,.923);
+    P.BloomIntensity = .591f;
+    P.BloomThreshold = .688f;
+    P.VignetteIntensity = .346f;
+    P.FilmGrainIntensity = .092f;
+    if (Glass==1) return;
+
+    // Spray modulates the engine's HDR bloom. Dark areas receive no image overlay.
+    if (!P.BloomDirtMask)
+    {
+        P.BloomDirtMask=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Astra/Art/T_Filter_Data.T_Filter_Data"));
+        UE_LOG(LogTemp,Display,TEXT("ASTRA_GLASS mode=%d source=%s"),Glass,*GetNameSafe(P.BloomDirtMask.Get()));
+    }
+    P.bOverride_BloomDirtMask = true;
+    P.bOverride_BloomDirtMaskTint = true;
+    P.bOverride_BloomDirtMaskIntensity = true;
+    P.BloomDirtMaskTint = FLinearColor(.816f,.871f,.924f);
+    P.BloomDirtMaskIntensity = (.11f+.786f*Rain)*(Glass==3?2.6f:1.f);
 }

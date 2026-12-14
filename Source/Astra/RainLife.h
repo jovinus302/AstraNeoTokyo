@@ -21,8 +21,12 @@ public:
     FRotator Look = FRotator(4,2,0);
     float Rain = .86f;
     double Seconds = 0.;
+    double ExpressClock = 0.;
 
 private:
+    void StartSound();
+    void StepSound(float Dt,bool Film);
+    TSharedPtr<struct FRainAcoustics> Acoustics;
     void StartWeather();
     void UpdateWeather(float Dt);
     TSharedPtr<struct FRainWeather> Weather;

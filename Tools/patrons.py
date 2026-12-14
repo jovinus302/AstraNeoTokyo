@@ -1,5 +1,7 @@
 """Five umbrella users. Shoulder, hip, knee and ankle pivots correspond to the runtime rig."""
 from faces import *
+import hands
+import rainwear
 
 CLOTH='e2e5e9'
 STITCH='b5b7b4'
@@ -22,21 +24,109 @@ def palette(m,c,r,code,color=CLOTH,n=19):
 
 
 def fingers(m,where,kind,closed):
-    skin=SKINS[kind]
-    # Wrist and knuckles.
-    with m.local(where,(.03,-.49 if closed else .157,.02)):
-        soft(m,(0,0,.004),(.044,.031,.059),skin,172,n=11,steps=8)
-        if closed:
-            for j in range(4):
-                z=.031-.019*j
-                m.tube([(.022,-.009,z),(.045,.011,z),(.037,.033,z),(.017,.046,z-.002)],.0091,skin,175,FIBRE,n=6)
-            m.tube([(-.009,.017,.019),(.013,.039,.052),(.043,.017,.034)],.012,skin,176,FIBRE,n=8)
+    if closed:
+        # Follow the tilted umbrella, wrist below the thumb.
+        axis=(HAND-CENTRE).normalized()
+        with m.local(where,Z.rotation_difference(axis).to_euler()):
+            hands.grip(m,kind)
+    else:
+        with m.local(where,(.031,.153,.037)):
+            hands.relaxed(m,kind)
+
+
+def drape(m,rows,tint,finish,segments=32,ridge=.0052,mat=FIBRE):
+    """An elliptical section with diagonal tension lines and narrow folds.
+
+    The seam and shoulder points stay pinned to the runtime skeleton. Low
+    points are darkened slightly where the fabric creases back on itself.
+    """
+    ring_rows=[]
+    for a,b in zip(rows,rows[1:]):
+        count=max(1,ceil((b[0]-a[0])/.013))
+        for i in range(count):
+            ring_rows.append([x+(y-x)*i/count for x,y in zip(a,b)])
+    ring_rows.append(rows[-1])
+    pigment=bytes.fromhex(tint)
+    prev=None
+    length=rows[-1][0]-rows[0][0]
+    circumference=max(a[1] for a in rows)
+    for z,rx,ry,cx,cy in ring_rows:
+        q=(z-rows[0][0])/length
+        levels=[]
+        coords=[]
+        for i in range(segments):
+            a=i*TAU/segments
+            swirl=a+.32*sin(9.22*z)+.174*q
+            front=1.-.57*max(0.,cos(a))**4
+            sweep=sin(5.*swirl+cos(2.*a)*1.4)*.551+cos(9.*a-9.56*z)*.27
+            bias=sin(83.*z+2.5*sin(3.*a)+.34*cos(7.*a)+7.*q)
+            gather=.14+.792*exp(-((q-.39)/.182)**2)+.293*exp(-((q-.814)/.129)**2)
+            crease=exp(-((.35+bias)/.413)**2)
+            j=(sweep-gather*(.921*crease-.21*bias))*front
+            amount=j*ridge*max(0.,sin(pi*q))**.52
+            coords.append((cx+(rx+amount)*cos(a),cy+(ry+amount)*sin(a),z))
+            levels.append(min(1.09,max(.68,.994+.103*j)))
+        points=m.vertices(coords)
+        if prev:
+            for i in range(segments):
+                k=(i+1)%segments
+                u=i*TAU/segments*circumference
+                v=(i+1)*TAU/segments*circumference
+                light=.25*(levels[i]+levels[k]+previous[i]+previous[k])
+                colour=bytes(min(255,int(b*light)) for b in pigment).hex()
+                m.face([prev[i],prev[k],points[k],points[i]],colour,finish,mat,
+                       [(u,last),(v,last),(v,z),(u,z)],True)
         else:
-            for j in range(4):
-                x=.025-j*.017
-                z=-.099+.009*abs(1-j)
-                m.tube([(x,-.003,-.029),(x,-.003,z+.021),(x-.016,-.017,z)],.0085,skin,173,FIBRE,n=7)
-            m.tube([(.02,.004,.012),(.054,-.009,-.028),(.058,-.017,-.051)],.012,skin,169,FIBRE,n=7)
+            m.face(points[::-1],tint,finish,mat)
+        prev,last,previous=points,z,levels
+    m.face(prev,tint,finish,mat)
+
+
+def scarf(m,kind):
+    # A striped scarf crosses the front once, tucks under itself and trails
+    # into the collar. The shallow ribbing follows the warp of the fabric.
+    colour,edge=(('393543','877c6e') if kind==0 else ('783e33','a67854'))
+    n=43
+    previous=None
+    for j in range(24):
+        t=j/23
+        points=[]
+        for i in range(n):
+            a=TAU*i/n
+            drop=.021*sin(a+.7)+.018*cos(a)+.004*cos(4*a)
+            z=1.399+.142*t-drop*(1.-t*.53)
+            r=.115-.028*t+.019*sin(t*pi)+.005*sin(t*24.+sin(a*2)*3.)
+            r+=.009*max(0.,cos(a*2.+t*4.16))**3+.004*sin(5*a+4.*t)
+            points.append((.042+r*cos(a),1.094*r*sin(a),z))
+        row=m.vertices(points)
+        if previous:
+            col=edge if j in (4,6,19) else colour
+            for i in range(n):
+                w=(i+1)%n
+                m.face([previous[i],previous[w],row[w],row[i]],col,193,FIBRE,
+                       [(i*.017,t*.17-.0074),((i+1)*.017,t*.17-.0074),
+                        ((i+1)*.017,t*.17),(i*.017,t*.17)],True)
+        previous=row
+    # Roll the trim inward to meet the neck instead of closing it with a disk.
+    for j in range(1,6):
+        t=j/5
+        row=m.vertices([(.055+(.089-.032*t)*cos(i*TAU/n),
+                         (.097-.039*t)*sin(i*TAU/n),
+                         1.54-.027*t*t-.011*sin(i*TAU/n+.7)-.01*cos(i*TAU/n)) for i in range(n)])
+        for i in range(n):
+            q=(i+1)%n
+            m.face([previous[i],previous[q],row[q],row[i]],colour,193,FIBRE,smooth=True)
+        previous=row
+    with m.local((.172,.022,1.326),(-.243,-.011,-.09)):
+        drape(m,[(-.069,.005,.055,.006,0),(-.058,.007,.058,.005,0),
+            (-.036,.008,.058,0.,.0),(.058,.009,.054,-.003,.0),(.084,.008,.047,-.008,0.)],
+            colour,193,28,.0051)
+        for z in (-.047,-.04):
+            m.rod((.012,-.053,z),(.012,.053,z),.0022,edge,188,FIBRE,n=6)
+        for j in range(12):
+            y=(j-5)*.008
+            m.tube([(.007,y,-.063),(.007,y,-.073),(.009,y+.003*sin(j),-.086+.006*cos(j*2.1))],
+                   .002,colour,193,FIBRE,n=5)
 
 
 def torso(m,kind):
@@ -53,7 +143,7 @@ def torso(m,kind):
         (1.344,.139,.182+y,.031,0),(1.389,.136,.196+y,.032,0),
         (1.433,.115,.207+y,.036,0),(1.466,.101,.192+y,.041,0),
         (1.497,.091,.126,.048,0),(1.516,.08,.083,.049,0)]
-    shape(m,rows,CLOTH,JACKET,24)
+    drape(m,rows,CLOTH,JACKET,42,.0091)
     # Placket follows the jacket surface, including the rumpled waistband.
     for yy in (-.009,.009):
         m.tube([(rx+dx+.003,yy,z) for z,rx,ry,dx,dy in rows if z<1.46],.0047,STITCH,117,FIBRE,n=6)
@@ -68,7 +158,7 @@ def torso(m,kind):
         m.tube([(.025,.203*s,.807),(.032,.171*s,1.103),(.043,.191*s,1.384)],.0047,'9fa5a7',121,FIBRE,n=5)
     # Uneven turn-back collar. The rain hood is bunched over the shoulder blade.
     if loose or kind==3:
-        soft(m,(-.07,0,1.417),(.127,.187,.102),CLOTH,118)
+        rainwear.hood(m,kind)
         shape(m,[(1.437,.147,.168,.008,0),(1.477,.128,.148,.026,0),
             (1.506,.114,.133,.033,0),(1.524,.121,.124,.028,0),
             (1.55,.099,.111,.046,0)],'acb5b5',121,22)
@@ -77,10 +167,7 @@ def torso(m,kind):
                 .0037,'b5b3a9',211,FIBRE,n=6)
             fold(m,(.157,.039*s,1.278),(.157,.039*s,1.261),.005,'aaa59f',204)
     else:
-        shape(m,[(1.411,.118,.134,.042,0),(1.462,.119,.111,.055,0),
-            (1.494,.101,.101,.048,0),(1.538,.084,.091,.052,0)],'d8d6cb' if kind==0 else '674937',205,21)
-        for j in range(3):
-            m.hoop((.052,0,1.468+j*.024),.108-j*.006,.016,'30232e' if kind==0 else '834f38',209,FIBRE,n=19)
+        scarf(m,kind)
     # Left shoulder and an elbow bent to keep the umbrella shaft just clear of the cheek.
     palette(m,(0,0),[(1.044,.053,.055,.058,-.218),(1.065,.071,.073,.046,-.216),
         (1.103,.083,.077,.04,-.216),(1.187,.076,.071,.031,-.213),
@@ -108,16 +195,7 @@ def loadout(m,kind):
             m.box((-.247,.093*s,1.317),(.039,.034,.069),BLACK,152,.01)
         m.box((-.28,0,1.21),(.008,.166,.013),'acbcbe',217,.003,FIBRE)
     else:
-        # Cross-body satchel. The strap wraps the shoulder and returns behind the coat.
-        c=['372e29','494443','81432e','1c3541','25252c'][kind]
-        m.tube([(-.111,-.173,.841),(.054,-.181,.91),(.132,-.106,1.063),(.156,-.047,1.184),
-             (.159,.048,1.33),(.134,.117,1.408),(.044,.143,1.468),(-.044,.126,1.461),
-             (-.109,.087,1.361),(-.135,-.054,1.128),(-.133,-.131,.877)],.017,c,202,FIBRE,n=8)
-        with m.local((-.081,-.193,.891),(.022,-.131,.401)):
-            m.box((0,0,0),(.316,.103,.218),c,201,.037,FIBRE)
-            m.box((0,-.05,.032),(.308,.022,.162),c,216,.011,FIBRE)
-            m.box((.026,-.066,-.01),(.061,.009,.041),IRON,194,.003)
-            m.box((-.088,-.065,-.006),(.061,.008,.019),ZINC,197,.003)
+        rainwear.satchel(m,kind)
 
 
 def umbrella(m,kind):
@@ -178,25 +256,35 @@ def person(kind):
     with m.local((0,0,-HIP)):
         torso(m,kind)
         loadout(m,kind)
-        with m.local((.078,0,1.533),(.001,.054+.009*kind,.07-.03*kind),(.97,.976,1.)):
-            portrait(m,kind)
         umbrella(m,kind)
     m.save()
+    # One independently tracked head per walker. Its origin is the chin.
+    head=Foundry('PedHead'+str(kind),0)
+    portrait(head,kind)
+    head.save()
 
 
 def arm():
     m=Foundry("Sleeve",0)
-    shape(m,[(-.566,.044,.041,.079,.01),(-.553,.059,.055,.074,.011),
+    drape(m,[(-.566,.044,.041,.079,.01),(-.553,.059,.055,.074,.011),
         (-.509,.062,.057,.067,.012),(-.469,.069,.061,.049,.009),
         (-.452,.068,.064,.04,.007),(-.415,.063,.063,.029,.01),
         (-.347,.073,.065,.007,.013),(-.327,.068,.065,-.004,.017),
         (-.313,.074,.069,-.016,.022),(-.269,.076,.074,-.019,.027),
         (-.233,.071,.069,-.018,.02),(-.157,.084,.074,-.013,.013),
         (-.04,.088,.079,-.002,.0),(.013,.079,.077,.005,0),
-        (.048,.057,.052,.012,-.017),(.057,.03,.029,.017,-.026)],CLOTH,JACKET,17)
+        (.048,.057,.052,.012,-.017),(.057,.03,.029,.017,-.026)],CLOTH,JACKET,30,.0069)
     fold(m,(.082,.009,-.578),(.092,.009,-.608),.032,SKINS[1],173)
     fold(m,(.071,.01,-.542),(.079,.01,-.574),.054,'a0a2a8',122)
     fingers(m,(.086,.013,-.633),1,False)
+    # Folded cuff, snap and reflective piping on the swinging sleeve.
+    m.tube([(.005,.003,-.479),(.025,.052,-.475),(.067,.077,-.473),
+        (.091,.072,-.478),(.129,.049,-.481),(.133,.018,-.488)],.0041,'aab4b5',190,FIBRE,n=6)
+    m.tube([(-.089,.025,-.198),(-.098,.033,-.253),(-.096,.032,-.286),
+            (-.082,.031,-.329),(-.056,.034,-.38),(-.023,.031,-.431),(.001,.026,-.464)],
+           .0031,'a3988c',121,FIBRE,n=6)
+    m.box((.054,.072,-.512),(.051,.012,.03),'a6aeb7',96,.004,FIBRE)
+    m.rod((.043,.077,-.511),(.043,.082,-.511),.0078,ZINC,185,n=8)
     for k in range(3):
         m.rod((.034,.059,-.482+k*.027),(.034,.076,-.482+k*.027),.0076,IRON,157,n=7)
     m.save()

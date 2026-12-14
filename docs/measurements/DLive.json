@@ -1,0 +1,17 @@
+{
+  "source": "Presented Win64 Development, live sound, elapsed time from UE log timestamps, P and then P/Esc",
+  "start_utc": "2026-12-14T16:57:13.237",
+  "finish_utc": "2026-12-14T16:58:13.237",
+  "duration_seconds": 60.0,
+  "view_samples": 75,
+  "first_stream_time": 0.1194,
+  "last_stream_time": 59.5149,
+  "eye_z_metres": [
+    0.16,
+    304.22
+  ],
+  "callbacks": [
+    "take=1 expected=1 restored=1 mode=0",
+    "take=2 expected=1 restored=1 mode=0"
+  ]
+}

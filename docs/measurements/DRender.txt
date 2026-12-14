@@ -1,0 +1,13 @@
+ASTRA_MIX start old=1 new=2
+ASTRA_MIX include=1
+ASTRA_EXPORT_START 3840x2160 output=Work/DFinalRender/Astra_RainLine.mp4
+ASTRA_RAPID t=34.8091 nose=0.337 speed=19.20
+ASTRA_RAPID t=64.8091 nose=0.337 speed=19.20
+ASTRA_MIX end active=1 restored=1
+ASTRA_EXPORT_END ok=1 bytes=639449936 shots=1 Work/DFinalRender/Astra_RainLine.mp4
+ASTRA_FILM_RETURN take=1 complete=1 cancel=0 elapsed=7236
+ASTRA_MIX released
+ASTRA_BACK take=1 expected=1 restored=1 mode=0
+ASTRA_FILM_RETURN take=2 complete=0 cancel=1 elapsed=49
+ASTRA_BACK take=2 expected=1 restored=1 mode=0
+ASTRA_MOVIE_CHECK complete errors=0

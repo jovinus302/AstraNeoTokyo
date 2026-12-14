@@ -1,5 +1,6 @@
 """Mailbox shuttles, courier tenders and electric air cabs on out-of-plane lanes."""
 from coachwork import *
+import airfoil
 
 PAINT='e5e9f1'
 HOT='ff3627'
@@ -12,11 +13,7 @@ def nacelle(m,x,y,z,length,scale=1.):
         shell(m,[(-end,.196,-.228,.207,.033),(-end+.164,.239,-.282,.246,.019),
             (.29*length,.246,-.279,.231,.032),(end,.176,-.189,.166,.025)],IRON,171,'Enamel',.134,4)
         for k in [-1,1]:
-            v=k*end
-            lens=ICE if k>0 else HOT
-            m.rod((v,0,-.023),(v+k*.063,0,-.023),.166,BLADE,177,n=16)
-            m.hoop((v+k*.066,0,-.023),.145,.021,lens,194,'Lamp',X,n=18,detail=5)
-            m.rod((v+k*.064,0,-.023),(v+k*.078,0,-.023),.099,lens,229,'Lamp',n=16)
+            airfoil.shroud(m,end,k)
         for i in [-1,1]:
             for k in range(4):
                 m.box((-.271+k*.097,i*.24,.017),(.052,.034,.208),BLACK,135,.012)
@@ -61,10 +58,14 @@ def craft(kind,l,w,y,level,arm):
         (-.397*l,w,-.433,.593,.111),(front,w,-.341,.537,.057),
         (.812*l,.868*w,-.278,.411,.124),(l,.486*w,-.156,.276,.117)],
         PAINT,73,"Enamel",.214,6)
-    shell(m,[(rear-.411,.691*w,.365,.448,.058),(rear,.909*w,.391,height-.061,.181),
+    # The canopy travels with the hull even when a wake shortens in a bank.
+    pane=Foundry('ShuttlePane'+str(kind),0,False)
+    shell(pane,[(rear-.411,.691*w,.365,.448,.058),(rear,.909*w,.391,height-.061,.181),
         (rear+.496,.933*w,.351,height+.058,.155),(front-.36,.909*w,.343,height+.013,.191),
         (front,.89*w,.361,height-.114,.187),(.893*l,.622*w,.214,.352,.114)],
-        '204155',96,"Glass",.101,4)
+        '204155',96,"AirGlass",.101,4)
+    pane.save()
+    airfoil.bridge(m,kind,l,w,front,rear,height)
     shell(m,[(rear-.066,.476*w,height-.106,height-.037,.004),(rear+.375,.756*w,height-.009,height+.134,.117),
              (front-.318,.736*w,height-.084,height+.079,.11),(front+.037,.526*w,height-.131,height-.042,.013)],
              PAINT,88,"Enamel",.071,4)
@@ -107,6 +108,7 @@ def craft(kind,l,w,y,level,arm):
         m.bulb((-l+.028,w*.517*s,.103),(.111,.151,.097),HOT,251,'Lamp')
         m.rod((-l*.918,w*.786*s,.243),(-l*.359,w*.99*s,.227),.025,AMBER,149,'Lamp')
         m.rod((l*.686,w*.934*s,.203),(l*.922,w*.636*s,.167),.023,ICE,184,'Lamp')
+    airfoil.service(m,kind,l,w,y,level,arm)
     ventral(m,l,w)
     m.box((-l,0,.122),(.097,1.17*w,.448),BLACK,169,.043)
     for k in range(3):

@@ -35,6 +35,7 @@ struct FRainRoads
     TArray<MotorPool::FDriver> Drivers;
     double NextSample = 0.;
     bool Trace = false;
+    bool Optics = true;
 
     void Build(FCityMotion& City)
     {
@@ -42,6 +43,7 @@ struct FRainRoads
         ARainLife& Actor=City.Owner;
         const int32 R = Actor.District->DistrictRings;
         Trace = FParse::Param(FCommandLine::Get(),TEXT("RoadTrace"));
+        Optics = !FParse::Param(FCommandLine::Get(),TEXT("StockLamps"));
         FRandomStream Dice(Actor.District->CitySeed+71347);
         auto Circuit = [&](double A,double B,int32 Y)
         {
@@ -79,10 +81,18 @@ struct FRainRoads
                 Hull.RegisterComponent();
                 for (int32 K=0;K<2;++K)
                 {
-                    Car.Lamp[K] = CastChecked<USpotLightComponent>(City.Lamp(FLinearColor(.793f,.898f,1.f),12.64f,.087f,.098f,.442f,true));
+                    Car.Lamp[K] = CastChecked<USpotLightComponent>(City.Lamp(FLinearColor(.793f,.898f,1.f),
+                        Optics?14.78f:12.64f,.087f,.098f,Optics?.485f:.442f,true));
                     Car.Lamp[K]->SetInnerConeAngle(13.f);
                     Car.Lamp[K]->SetOuterConeAngle(35.f);
-                    Car.Tail[K] = City.Lamp(FLinearColor(1.f,.026f,.012f),3.91f,.097f,.113f,.319f);
+                    Car.Tail[K] = City.Lamp(FLinearColor(1.f,.026f,.012f),3.91f,.097f,.113f,.319f,Optics);
+                    if (Optics)
+                    {
+                        // The reflectors direct the stop lights out into the rain, away from the boot lid.
+                        auto* Lens=CastChecked<USpotLightComponent>(Car.Tail[K]);
+                        Lens->SetInnerConeAngle(37.f);
+                        Lens->SetOuterConeAngle(82.f);
+                    }
                 }
             };
             for (int32 Side=0;Side<2;++Side)
@@ -194,10 +204,12 @@ struct FRainRoads
                 }
             }
             double Target = Car.Limit;
+            bool Indicate = Current.Turn;
             if (Current.Turn) Target=3.697;
             else for (int32 N=1;N<=11;N++)
             {
                 if (!Path.At(Car.Along+N).Turn) continue;
+                Indicate=true;
                 Target=FMath::Min(Target,FMath::Sqrt(12.5+4.11*N));
                 break;
             }
@@ -211,7 +223,30 @@ struct FRainRoads
             const FName Model=Car.Model==0 ? TEXT("Motor0") : Car.Model==1 ? TEXT("Motor1") : TEXT("Motor2");
             const FRotator Rot(0,Pose.Yaw,0);
             const FTransform Body(Rot,Pose.Pos);
-            City.Place(Model,Body,Car.Style);
+            const bool Braking = Car.Speed<.3 || (Old-Car.Speed)>.12*Dt;
+            const double Clock = (City.T+.702*FMath::Frac(Car.Style))/.727;
+            const bool Blink = Indicate && FMath::Frac(Clock)<.48;
+            const int32 Code=Optics ? 1+int32(Braking)+2*int32(Blink) : 0;
+            City.Place(Model,Body,Car.Style,Code);
+            if (Car.Model!=2)
+            {
+                const bool Cab=Car.Model==0;
+                City.Place(Cab ? TEXT("Windscreen0") : TEXT("Windscreen1"),Body,Car.Style);
+                // The two parallel brush arms ride just above the curved glass.
+                // Sync with the clear arc in M_AutoPane using the material clock.
+                const double WorldTime=City.Owner.GetWorld()->GetTimeSeconds();
+                const double Wipe=WorldTime*(3.724+.98*FMath::Frac(Car.Style))+Car.Style*16.27;
+                const double Rake=.147+1.394*(.5-.5*FMath::Cos(Wipe));
+                const FVector Slope=FVector(Cab?-.752:-.934,0.,Cab?.567:.449).GetSafeNormal();
+                const FVector Normal(Slope.Z,0.,-Slope.X);
+                const FVector Reach=Slope*FMath::Sin(Rake)-FVector::RightVector*FMath::Cos(Rake);
+                const FQuat PoseOnGlass=FRotationMatrix::MakeFromXZ(Reach,Normal).ToQuat();
+                for (double Y : {-.021,.637})
+                {
+                    const FVector Bearing=FVector(1.32,Y,.971)+Normal*.034;
+                    City.Place(TEXT("Wiper"),FTransform(PoseOnGlass,Bearing)*Body,Car.Style);
+                }
+            }
             City.Place(TEXT("Footprint"),Body,Car.Style);
             const double Spray = FMath::SmoothStep(.51,6.8,Car.Speed)*(.143+.857*City.Owner.Rain);
             City.Place(TEXT("Spume"),Pose.Pos,Rot,Car.Style,FVector(1,1,FMath::Max(.001,Spray)));
@@ -227,7 +262,6 @@ struct FRainRoads
                 false,nullptr,ETeleportType::TeleportPhysics);
             const double Dist = FVector::Distance(Eye,Pose.Pos);
             const double Visibility=1.-FMath::SmoothStep(32.,67.,Dist);
-            const bool Braking = Car.Speed<.3 || (Old-Car.Speed)>.12*Dt;
             for (int32 K=0;K<2;++K)
             {
                 const double S = K ? 1. : -1.;
@@ -235,13 +269,16 @@ struct FRainRoads
                 {
                     Car.Lamp[K]->SetWorldLocationAndRotation(Body.TransformPosition(FVector(Car.Nose()+.082,.678*S,.753))*100.,
                         FRotator(-9.82,Pose.Yaw+2.4*S,0.));
-                    Car.Tail[K]->SetWorldLocation(Body.TransformPosition(FVector(-Car.Nose()-.204,.692*S,.719))*100.);
+                    Car.Tail[K]->SetWorldLocationAndRotation(Body.TransformPosition(FVector(-Car.Nose()-.204,.692*S,.719))*100.,
+                        FRotator(-17.1,Pose.Yaw+180.-2.7*S,0.));
                 }
-                Car.Lamp[K]->SetIntensity(float(Visibility*494.));
-                Car.Tail[K]->SetIntensity(float(Visibility*(Braking ? 93. : 32.)));
+                Car.Lamp[K]->SetIntensity(float(Visibility*(Optics?712.:494.)));
+                const double TailLumens=Optics ? (Braking ? 59. : 19.) : (Braking ? 93. : 32.);
+                Car.Tail[K]->SetIntensity(float(Visibility*TailLumens));
             }
             if (Check && FMath::Abs(Pose.Pos.Y)<4.1 && FMath::Abs(Pose.Pos.X)<36.)
-                UE_LOG(LogTemp,Display,TEXT("ASTRA_CAR t=%.2f type=%d xy=%.3f,%.3f v=%.3f"),City.T,Car.Model,Pose.Pos.X,Pose.Pos.Y,Car.Speed);
+                UE_LOG(LogTemp,Display,TEXT("ASTRA_CAR t=%.2f type=%d xy=%.3f,%.3f v=%.3f lamp=%d turn=%d"),
+                    City.T,Car.Model,Pose.Pos.X,Pose.Pos.Y,Car.Speed,Code,int32(Indicate));
         }
         if (Check) UE_LOG(LogTemp,Display,TEXT("ASTRA_SPACING t=%.2f headway=%.3f red=%d yielding=%d"),City.T,Nearest,Waiting,Yield);
     }

@@ -1,5 +1,6 @@
 """A 2 a.m. fleet. Recessed wheel housings, opening seams, trim and hand-set running lamps."""
 from coachwork import *
+import saloon
 
 BODY='f4f6f9'
 CAB='cd983f'
@@ -78,7 +79,7 @@ def doors(m,s,top=.953,tint=BODY):
     m.rod((.901,s*.89,top+.04),(.927,s*1.012,top+.146),.04,CHARCOAL,173,n=9)
     m.bulb((.918,s*1.013,top+.153),(.081,.11,.067),tint,79,'Enamel',n=14,segments=8)
     m.bulb((.874,s*1.023,top+.156),(.026,.094,.052),GLASS,166,'Glass',n=10,segments=6)
-    m.bulb((.948,s*1.088,top+.146),(.039,.028,.012),AMBER,126,'Lamp')
+    m.bulb((.948,s*1.088,top+.146),(.039,.028,.012),AMBER,126,'Optic' if s<0 else 'Lamp')
 
 
 def plate(m,x,z):
@@ -101,26 +102,37 @@ def ends(m,l,kind):
     stripe(m,l+.063,0,.756,.313,.031,STEEL,211,'Works')
     for s in (-1,1):
         y=.683*s
-        m.box((l-.047,y,level),(.184,.409,.203),BLADE,179,.065)
+        # Draw the wing all the way round the light bucket. The corner of
+        # the bonnet tapers inboard before the edge of the glass.
+        m.box((l-.158,s*.754,level-.041),(.361,.283,.282),BODY,65,.084,'Enamel')
+        m.box((l-.097,s*.735,level-.104),(.249,.321,.106),BLADE,161,.047)
+        m.box((l-.051,y,level),(.198,.438,.219),STEEL,187,.067)
+        m.box((l-.035,y,level),(.174,.412,.194),BLADE,179,.059)
+        m.box((l-.127,s*.899,level-.059),(.167,.024,.029),AMBER,156,.009,'Optic' if s<0 else 'Lamp')
+        m.tube([(l-.305,s*.888,level+.046),(l-.124,s*.896,level+.047),
+                (l-.043,s*.894,level+.041),(l+.016,s*.879,level+.03)],
+                .01,STEEL,204,n=7)
         if kind==0:
             for j in range(2):
                 d=(.624+.127*j)*s
                 m.rod((l+.043,d,level),(l+.062,d,level),.065,STEEL,213,n=15)
-                m.rod((l+.063,d,level),(l+.081,d,level),.053,HEAD,247,'Lamp',n=16)
+                m.rod((l+.063,d,level),(l+.081,d,level),.053,HEAD,247,'Optic',n=16)
         else:
-            stripe(m,l+.049,y,level+.046,.332,.037,HEAD,245)
-            stripe(m,l+.049,y,level-.019,.271,.027,HEAD,213)
-        stripe(m,l+.042,.819*s,level-.061,.084,.021,AMBER,164)
+            stripe(m,l+.049,y,level+.046,.332,.037,HEAD,245,'Optic')
+            stripe(m,l+.049,y,level-.019,.271,.027,HEAD,213,'Optic')
+        stripe(m,l+.054,.819*s,level-.061,.084,.021,AMBER,164,'Optic' if s<0 else 'Lamp')
         m.box((l-.014,.704*s,.379),(.084,.256,.095),BLADE,149,.038)
         stripe(m,l+.035,.704*s,.396,.146,.018,'fff2c7',147)
-        m.box((l-.434,s*.888,.772),(.166,.042,.041),AMBER,122,.013,'Lamp')
+        m.box((l-.434,s*.888,.772),(.166,.042,.041),AMBER,122,.013,'Optic' if s<0 else 'Lamp')
+        m.box((-l+.141,s*.745,.713),(.324,.269,.333),BODY,66,.091,'Enamel')
         m.box((-l+.047,y,.733),(.213,.39,.276),BLADE,144,.061)
         for j in range(3):
-            stripe(m,-l-.069,y,.659+.073*j,.282 if j!=1 else .327,.033,REAR,207 if j!=2 else 159)
-        m.box((-l+.214,s*.855,.802),(.35,.065,.051),REAR,176,.019,'Lamp')
+            stripe(m,-l-.069,y,.659+.073*j,.282 if j!=1 else .327,.033,REAR,207 if j!=2 else 159,'Optic')
+        stripe(m,-l-.073,y,.854,.179,.027,AMBER,113,'Optic' if s<0 else 'Lamp')
+        m.box((-l+.214,s*.855,.802),(.35,.065,.051),REAR,176,.019,'Optic')
         m.box((-l+.235,s*.854,.706),(.286,.056,.036),RED,177,.013,'Lamp')
         m.box((-l+.027,.705*s,.368),(.077,.18,.047),'fa3732',126,.02,'Lamp')
-    stripe(m,-l-.048,0,.814,1.331,.026,REAR,172)
+    stripe(m,-l-.048,0,.814,1.331,.026,REAR,172,'Optic')
     stripe(m,-l-.041,0,.361,1.181,.036,STEEL,204,'Works')
     plate(m,l+.055,.47)
     plate(m,-l-.047,.574)
@@ -138,12 +150,7 @@ def sedan(kind):
     height = 1.586 if taxi else 1.468
     r = -1.305 if taxi else -.994
     f = .568 if taxi else .386
-    # Continuous smoked glasshouse, A/B/C posts, thin rubber and metal reveals.
-    shell(m,[(-1.883,.773,.921,.998,.037),(r-.216,.838,.922,height-.134,.165),
-        (r,.876,.899,height-.022,.181),(-.611,.878,.894,height+.021,.182),
-        (f-.232,.868,.911,height+.003,.167),(f,.859,.911,height-.043,.166),
-        (1.271,.819,.901,1.027,.088),(1.459,.796,.898,.969,.03)],
-        '1e3446',78,'Glass',.061,5)
+    saloon.enclosure(m,taxi,f,r,height)
     shell(m,[(r-.233,.644,height-.132,height-.091,.004),(r,.716,height-.065,height+.036,.049),
         (-.553,.744,height-.043,height+.076,.051),(f-.191,.704,height-.063,height+.039,.037),
         (f+.052,.656,height-.095,height+.001,.067)],BODY,73,'Enamel',.059,5)
@@ -159,8 +166,6 @@ def sedan(kind):
             .022,STEEL,194,n=6)
         m.tube([(r-.224,s*.689,height-.076),(r,s*.71,height-.012),(-.421,s*.743,height+.012),
                     (f-.116,s*.709,height-.008),(f,s*.683,height-.041)],.024,BLACK,174,n=6)
-        m.rod((1.226,s*.132,.976),(1.133,s*.727,1.081),.014,BLACK,166)
-        m.rod((1.16,s*.182,1.032),(1.123,s*.737,1.087),.018,CHARCOAL,176)
         if taxi:
             path=[(-2.108,.874),(-1.784,.896),(-1.439,.914),(-1.063,.917),(-.251,.922),
                   (1.212,.928),(1.764,.91),(2.036,.886)]
@@ -253,6 +258,7 @@ def contact():
 def build():
     contact()
     wheel()
+    saloon.brush()
     sedan(0)
     sedan(1)
     courier()

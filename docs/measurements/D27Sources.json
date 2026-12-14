@@ -1,0 +1,22 @@
+{
+  "kits": 175,
+  "source_vertices": 818295,
+  "source_triangles": 1501404,
+  "nanite_requests": 155,
+  "materials": 56,
+  "texture_atlases": 23,
+  "studio_renders": 6,
+  "pcm_tracks": 9,
+  "files": 213,
+  "manifest_sha256": "b17f41572e9ab5155defb6f2aa2f732c8a74a8b47d8d6a9e803a881bd4fc0bd2",
+  "changed": [
+    "Art/T_Mural.png",
+    "Studio/product-0.png",
+    "Studio/product-1.png",
+    "Studio/product-2.png",
+    "Studio/product-3.png",
+    "Studio/product-4.png",
+    "Studio/product-5.png"
+  ],
+  "matched": 206
+}

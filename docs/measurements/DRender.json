@@ -1,0 +1,188 @@
+{
+  "stream": {
+    "codec_name": "h264",
+    "profile": "High",
+    "width": 3840,
+    "height": 2160,
+    "r_frame_rate": "24/1",
+    "avg_frame_rate": "17280000/719999",
+    "time_base": "1/24000",
+    "duration": "59.999875",
+    "bit_rate": "85065232",
+    "nb_frames": "1440",
+    "disposition": {
+      "default": 1,
+      "dub": 0,
+      "original": 0,
+      "comment": 0,
+      "lyrics": 0,
+      "karaoke": 0,
+      "forced": 0,
+      "hearing_impaired": 0,
+      "visual_impaired": 0,
+      "clean_effects": 0,
+      "attached_pic": 0,
+      "timed_thumbnails": 0,
+      "non_diegetic": 0,
+      "captions": 0,
+      "descriptions": 0,
+      "metadata": 0,
+      "dependent": 0,
+      "still_image": 0,
+      "multilayer": 0
+    },
+    "tags": {
+      "creation_time": "2026-12-14T16:42:58.000000Z",
+      "language": "und",
+      "handler_name": "VideoHandler",
+      "encoder": "AVC Coding"
+    }
+  },
+  "size_bytes": 639449936,
+  "decoded_frames": 1440,
+  "timestamp_step_min_ms": 41.625,
+  "timestamp_step_max_ms": 41.667,
+  "analysis_raster": [
+    512,
+    288
+  ],
+  "holds": [],
+  "largest_events": {
+    "mean_step": [
+      [
+        428,
+        3.1166
+      ],
+      [
+        113,
+        3.0612
+      ],
+      [
+        431,
+        3.0118
+      ],
+      [
+        112,
+        2.7918
+      ],
+      [
+        432,
+        2.7869
+      ]
+    ],
+    "absolute_difference": [
+      [
+        717,
+        31.3254
+      ],
+      [
+        721,
+        31.2997
+      ],
+      [
+        718,
+        31.0649
+      ],
+      [
+        719,
+        30.9798
+      ],
+      [
+        722,
+        30.8021
+      ]
+    ],
+    "curvature": [
+      [
+        718,
+        26.0528
+      ],
+      [
+        722,
+        25.8624
+      ],
+      [
+        719,
+        25.8156
+      ],
+      [
+        721,
+        25.7244
+      ],
+      [
+        720,
+        25.5855
+      ]
+    ],
+    "tile": [
+      [
+        428,
+        150.5823
+      ],
+      [
+        429,
+        144.49
+      ],
+      [
+        937,
+        117.7498
+      ],
+      [
+        939,
+        114.3482
+      ],
+      [
+        935,
+        109.565
+      ]
+    ],
+    "white_pct": [
+      [
+        111,
+        0.7046
+      ],
+      [
+        112,
+        0.6877
+      ],
+      [
+        110,
+        0.6863
+      ],
+      [
+        109,
+        0.6578
+      ],
+      [
+        15,
+        0.6422
+      ]
+    ],
+    "black_pct": [
+      [
+        1141,
+        26.3645
+      ],
+      [
+        1140,
+        26.3136
+      ],
+      [
+        1142,
+        26.0566
+      ],
+      [
+        1139,
+        25.0766
+      ],
+      [
+        952,
+        23.6091
+      ]
+    ]
+  },
+  "mean_range": [
+    17.579,
+    117.018
+  ]
+}

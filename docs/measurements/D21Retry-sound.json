@@ -1,0 +1,45 @@
+{
+  "audio": {
+    "codec_name": "aac",
+    "channels": 2,
+    "sample_rate": "48000",
+    "start_time": "0.000000",
+    "duration": "2.837312",
+    "bit_rate": "192632"
+  },
+  "video_seconds": 2.874958,
+  "first_frame": 688,
+  "decoded_sample_frames": 136191,
+  "peak_dbfs": [
+    -13.316,
+    -11.676
+  ],
+  "rms_dbfs": [
+    -25.074,
+    -24.2
+  ],
+  "min_100ms_interior_dbfs": -25.275,
+  "probes": [
+    {
+      "second": 0.713,
+      "delay_samples": -840,
+      "delay_ms": -17.5,
+      "correlation": 0.9959,
+      "level_dbfs": -25.539
+    },
+    {
+      "second": 1.377,
+      "delay_samples": -840,
+      "delay_ms": -17.5,
+      "correlation": 0.9959,
+      "level_dbfs": -25.838
+    },
+    {
+      "second": 2.041,
+      "delay_samples": -840,
+      "delay_ms": -17.5,
+      "correlation": 0.9955,
+      "level_dbfs": -26.158
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "scope": "Fixed packaged Gallery at 24 Hz after 85 warm frames. Atmosphere and wet material readbacks. Emission rates are requested particles per second at the opening view. Luma statistics for camera 0 and 1 use the crop [490:1480,746:1016], others the whole 1920 x 1080 frame. 0 to 255 display luma.",
+  "runs": [
+    {
+      "requested_per_second_at_1s": {
+        "Drops": 5292,
+        "Sheet": 144,
+        "Mist": 11,
+        "Impact": 720,
+        "Runoff": 38,
+        "Vapour": 385
+      },
+      "rain_at_spawn": 0.0,
+      "wetness_probes": 1,
+      "steady_surface": [
+        0.0,
+        0.0
+      ],
+      "cameras": [
+        {
+          "index": 0,
+          "mean": 32.02,
+          "p95": 81.77
+        },
+        {
+          "index": 1,
+          "mean": 82.12,
+          "p95": 252.79
+        },
+        {
+          "index": 3,
+          "mean": 73.17,
+          "p95": 193.29
+        },
+        {
+          "index": 5,
+          "mean": 83.29,
+          "p95": 223.91
+        },
+        {
+          "index": 8,
+          "mean": 43.17,
+          "p95": 201.7
+        },
+        {
+          "index": 10,
+          "mean": 35.17,
+          "p95": 92.67
+        }
+      ]
+    },
+    {
+      "requested_per_second_at_1s": {
+        "Drops": 77188,
+        "Sheet": 855,
+        "Mist": 39,
+        "Impact": 7142,
+        "Runoff": 296,
+        "Vapour": 385
+      },
+      "rain_at_spawn": 0.5,
+      "wetness_probes": 1,
+      "steady_surface": [
+        0.5,
+        0.5
+      ],
+      "cameras": [
+        {
+          "index": 0,
+          "mean": 52.08,
+          "p95": 106.31
+        },
+        {
+          "index": 1,
+          "mean": 81.87,
+          "p95": 251.79
+        },
+        {
+          "index": 3,
+          "mean": 72.81,
+          "p95": 191.16
+        },
+        {
+          "index": 5,
+          "mean": 83.07,
+          "p95": 223.5
+        },
+        {
+          "index": 8,
+          "mean": 43.5,
+          "p95": 197.35
+        },
+        {
+          "index": 10,
+          "mean": 38.97,
+          "p95": 86.94
+        }
+      ]
+    },
+    {
+      "requested_per_second_at_1s": {
+        "Drops": 176472,
+        "Sheet": 1836,
+        "Mist": 78,
+        "Impact": 16012,
+        "Runoff": 554,
+        "Vapour": 385
+      },
+      "rain_at_spawn": 1.0,
+      "wetness_probes": 1,
+      "steady_surface": [
+        1.0,
+        1.0
+      ],
+      "cameras": [
+        {
+          "index": 0,
+          "mean": 55.79,
+          "p95": 125.07
+        },
+        {
+          "index": 1,
+          "mean": 64.59,
+          "p95": 140.67
+        },
+        {
+          "index": 3,
+          "mean": 72.78,
+          "p95": 186.43
+        },
+        {
+          "index": 5,
+          "mean": 83.0,
+          "p95": 222.86
+        },
+        {
+          "index": 8,
+          "mean": 45.88,
+          "p95": 190.17
+        },
+        {
+          "index": 10,
+          "mean": 43.96,
+          "p95": 84.56
+        }
+      ]
+    }
+  ]
+}

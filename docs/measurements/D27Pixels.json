@@ -1,0 +1,79 @@
+[
+  {
+    "file": "Art/T_Mural.png",
+    "size": [
+      4096,
+      4096
+    ],
+    "absolute_mean": 0.0002263,
+    "peak": 4,
+    "pct_pixels_changed": 0.06213,
+    "pct_gt8": 0.0
+  },
+  {
+    "file": "Studio/product-0.png",
+    "size": [
+      1024,
+      1360
+    ],
+    "absolute_mean": 0.0,
+    "peak": 0,
+    "pct_pixels_changed": 0.0,
+    "pct_gt8": 0.0
+  },
+  {
+    "file": "Studio/product-1.png",
+    "size": [
+      1024,
+      1360
+    ],
+    "absolute_mean": 0.0,
+    "peak": 0,
+    "pct_pixels_changed": 0.0,
+    "pct_gt8": 0.0
+  },
+  {
+    "file": "Studio/product-2.png",
+    "size": [
+      1024,
+      1360
+    ],
+    "absolute_mean": 8.69e-05,
+    "peak": 1,
+    "pct_pixels_changed": 0.02599,
+    "pct_gt8": 0.0
+  },
+  {
+    "file": "Studio/product-3.png",
+    "size": [
+      1024,
+      1360
+    ],
+    "absolute_mean": 0.0,
+    "peak": 0,
+    "pct_pixels_changed": 0.0,
+    "pct_gt8": 0.0
+  },
+  {
+    "file": "Studio/product-4.png",
+    "size": [
+      1024,
+      1360
+    ],
+    "absolute_mean": 0.0,
+    "peak": 0,
+    "pct_pixels_changed": 0.0,
+    "pct_gt8": 0.0
+  },
+  {
+    "file": "Studio/product-5.png",
+    "size": [
+      1024,
+      1360
+    ],
+    "absolute_mean": 0.0025218,
+    "peak": 3,
+    "pct_pixels_changed": 0.72984,
+    "pct_gt8": 0.0
+  }
+]

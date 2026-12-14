@@ -33,10 +33,10 @@ namespace RainFX
     };
 
     static const FRecipe Presets[] = {
-        { TEXT("Drops"),  {1250,1250,1950}, {43,-96,-1320}, {101,18,-888}, {.61f,16}, {2.2f,53}, {.412f,.78f}, 3900, 0, true },
+        { TEXT("Drops"),  {1250,1250,1950}, {63,-98,-1230}, {181,-14,-788}, {.47f,9}, {1.36f,31}, {.412f,.78f}, 7020, 0, true },
         { TEXT("Sheet"),  {3300,3300,3970}, {64,-81,-992}, {152,34,-638}, {176,332}, {456,632}, {.52f,1.218f}, 219, 0, true },
         { TEXT("Mist"),   {10600,10600,6340}, {61,-80,-130}, {246,24,-49}, {963,1424}, {2370,2880}, {1.54f,3.12f}, 71, 0, false },
-        { TEXT("Impact"), {860,860,1.1f}, {-19,-12,7}, {19,19,28}, {5.8f,3.8f}, {17.6f,9.2f}, {.079f,.179f}, 813, -296, false },
+        { TEXT("Impact"), {860,860,1.1f}, {-19,-12,7}, {19,19,28}, {4.73f,3.22f}, {13.64f,7.52f}, {.079f,.179f}, 813, -296, false },
         { TEXT("Runoff"), {243,3,3}, {-6,-5,-135}, {22,11,-52}, {.49f,4}, {1.39f,12}, {.501f,.673f}, 42, -956, true },
         { TEXT("Vapour"), {21,25,6}, {-6,-13,26}, {21,14,62}, {36,43}, {77,96}, {1.16f,2.37f}, 21, 7, false }
     };
@@ -124,7 +124,15 @@ namespace RainFX
         // Particles.NormalizedAge to the vertex factory. Route that same time through parameter zero.
         auto* Dynamic = Enable<UNiagaraStatelessModule_DynamicMaterialParameters>(E);
         Dynamic->Parameter0.XChannelDistribution.InitCurve({0.f,1.f});
-        Dynamic->Parameter0.bYChannelEnabled = false;
+        // Per-particle seeds don't swim in screen space as a sprite moves.
+        Dynamic->Parameter0.bYChannelEnabled = Name==TEXT("NS_Drops") || Name==TEXT("NS_Impact");
+        if (Dynamic->Parameter0.bYChannelEnabled)
+        {
+            auto& Seed=Dynamic->Parameter0.YChannelDistribution;
+            Seed.Mode=ENiagaraDistributionMode::UniformRange;
+            Seed.ChannelConstantsAndRanges={0.f,1.f};
+            Seed.UpdateValuesFromDistribution();
+        }
         Dynamic->Parameter0.bZChannelEnabled = false;
         Dynamic->Parameter0.bWChannelEnabled = false;
         auto* Cloud = Enable<UNiagaraStatelessModule_ShapeLocation>(E);

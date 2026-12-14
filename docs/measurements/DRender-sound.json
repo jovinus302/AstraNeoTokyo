@@ -1,0 +1,129 @@
+{
+  "audio": {
+    "codec_name": "aac",
+    "channels": 2,
+    "sample_rate": "48000",
+    "start_time": "0.000000",
+    "duration": "60.010562",
+    "bit_rate": "192025"
+  },
+  "video_seconds": 59.999875,
+  "first_frame": 0,
+  "decoded_sample_frames": 2880511,
+  "peak_dbfs": [
+    -10.328,
+    -10.281
+  ],
+  "rms_dbfs": [
+    -24.99,
+    -24.994
+  ],
+  "min_100ms_interior_dbfs": -36.828,
+  "probes": [
+    {
+      "second": 0.713,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9942,
+      "level_dbfs": -25.1
+    },
+    {
+      "second": 4.888,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9944,
+      "level_dbfs": -23.902
+    },
+    {
+      "second": 9.063,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9947,
+      "level_dbfs": -25.186
+    },
+    {
+      "second": 13.239,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9932,
+      "level_dbfs": -25.409
+    },
+    {
+      "second": 17.414,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9951,
+      "level_dbfs": -25.514
+    },
+    {
+      "second": 21.589,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9966,
+      "level_dbfs": -24.81
+    },
+    {
+      "second": 25.764,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9973,
+      "level_dbfs": -22.503
+    },
+    {
+      "second": 29.939,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9959,
+      "level_dbfs": -25.772
+    },
+    {
+      "second": 34.115,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9958,
+      "level_dbfs": -26.994
+    },
+    {
+      "second": 38.29,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9962,
+      "level_dbfs": -28.412
+    },
+    {
+      "second": 42.465,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9966,
+      "level_dbfs": -29.528
+    },
+    {
+      "second": 46.64,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9976,
+      "level_dbfs": -28.722
+    },
+    {
+      "second": 50.815,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9981,
+      "level_dbfs": -27.961
+    },
+    {
+      "second": 54.991,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9976,
+      "level_dbfs": -29.335
+    },
+    {
+      "second": 59.166,
+      "delay_samples": 968,
+      "delay_ms": 20.167,
+      "correlation": 0.9973,
+      "level_dbfs": -32.5
+    }
+  ]
+}

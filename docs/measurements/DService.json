@@ -1,0 +1,69 @@
+{
+  "camera": "Stationary street camera at (-24, -1.7, 1.42) metres, fixed 24 Hz",
+  "traffic": {
+    "loops": 11,
+    "drivers": 66,
+    "samples": 39,
+    "min_longitudinal_body_gap_m": 2.087,
+    "first_observed_stopped_at_light_s": 13.0,
+    "first_observed_yield_s": 9.0
+  },
+  "pedestrians": {
+    "routes": 30,
+    "walking": 311,
+    "stationary_and_crossing": 37,
+    "sampled_minimum_phase_separation_m": 2.014,
+    "sampled_active_crossings": 104,
+    "occupied_crossing_samples": 0,
+    "observed_street_heights_m": [
+      1.64,
+      1.83
+    ]
+  },
+  "rapid": {
+    "nose_crossings_s": [
+      4.7917,
+      34.7917
+    ],
+    "velocity_m_s": 19.2,
+    "intervals_s": [
+      30.0
+    ]
+  },
+  "air": {
+    "corridors": 84,
+    "shuttles": 603,
+    "projectors": 16
+  },
+  "moving_meshes": {
+    "batches": 58,
+    "instances": 7230
+  },
+  "weather": {
+    "Drops": {
+      "max_active": 18,
+      "mean_requested_per_s": 145912
+    },
+    "Sheet": {
+      "max_active": 9,
+      "mean_requested_per_s": 1534
+    },
+    "Mist": {
+      "max_active": 1,
+      "mean_requested_per_s": 66
+    },
+    "Impact": {
+      "max_active": 15,
+      "mean_requested_per_s": 13282
+    },
+    "Runoff": {
+      "max_active": 12,
+      "mean_requested_per_s": 482
+    },
+    "Vapour": {
+      "max_active": 24,
+      "mean_requested_per_s": 385
+    }
+  },
+  "scope": "Spacing samples once per second on each type of circuit. Longitudinal distances do not measure lateral or crosswalk clearance. FX counts are registered emitters and requested rates, not per-pixel counts."
+}

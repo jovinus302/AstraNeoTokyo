@@ -38,6 +38,8 @@ def summarize(folder):
     h,data = load_csv(folder/"RainLine.csv")
     names = {n:i for i,n in enumerate(h)}
     time = data[:,names['FrameTime']]
+    if not np.all(np.isfinite(time) & (time > 0)):
+        raise RuntimeError("Missing or non-positive frame time")
     if len(time)<2 or abs(time.sum()/1000-float(finish[2])) > .45:
         raise RuntimeError("CSV duration does not match the completed route")
     bad = math.ceil(len(time)/100)
@@ -46,6 +48,10 @@ def summarize(folder):
     report = {"frames":len(time),"milliseconds":round(time.sum(),2),"avg":round(avg,3),"avg_fps":round(1000/avg,2),
               "p99":round(np.percentile(time,99),3),"low_mean":round(low,3),"low_fps":round(1000/low,2),
               "worst_ms":round(time.max(),3),"over_33":int((time>100/3).sum())}
+    report["slowest_frames"] = bad
+    ready = re.search(r"ASTRA_READY player at [^\r\n]+ rain ([\d.]+)",log)
+    if ready:
+        report["initial_rain"] = float(ready[1])
     if (folder/"Board.csv").exists():
         with (folder/"Board.csv").open() as f:
             gpu = [r for r in csv.reader(f) if len(r)==5 and r[1].strip().isdigit()]
@@ -63,6 +69,16 @@ def summarize(folder):
     gpu_cols = ["GPUTime","GPU/LumenReflections","GPU/TemporalSuperResolution","GPU/NaniteBasePass",
                 "GPU/NaniteVisBuffer","GPU/RenderDeferredLighting","GPU/VolumetricFog","GPU/Translucency"]
     report['gpu_avg_ms'] = {n:round(data[:,names[n]].mean(),4) for n in gpu_cols if n in names}
+    # Keep complete frame intervals and selected counters together. Elapsed
+    # time is the end of the recorded interval, relative to CSV capture.
+    keep = ["FrameTime", *gpu_cols, "GPU/ShadowDepths", "GPU/ShadowProjection", "GPUMem/LocalUsedMB"]
+    keep = [key for key in keep if key in names]
+    samples = data[:,[names[key] for key in keep]]
+    with (folder/"frames.csv").open("w",newline="",encoding="utf-8") as f:
+        out = csv.writer(f)
+        out.writerow(["index","end_ms",*keep])
+        for i,(t,row) in enumerate(zip(np.cumsum(time),samples)):
+            out.writerow([i,round(t,5),*row])
     text = json.dumps(report,indent=2)
     (folder/"summary.json").write_text(text+"\n")
     print(folder.name,text)

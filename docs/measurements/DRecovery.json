@@ -1,0 +1,168 @@
+{
+  "first_run": "R, Esc, R, P, Esc",
+  "second_run": "R in the same folder after restart, P, Esc",
+  "takes": [
+    {
+      "name": "Astra_RainLine.mp4.partial",
+      "bytes": 6474897,
+      "sha256": "5d3fd22190877b83031be63ec04bcf3e1caae7b41d92735eeaa3b3d3ff518e93",
+      "unchanged_after_restart": true
+    },
+    {
+      "name": "Astra_RainLine_02.mp4",
+      "bytes": 53058608,
+      "sha256": "0701592f0f3aadb7a4c6a20ba74c674bb0d6002dd1b92ad916136b315f44076f",
+      "unchanged_after_restart": true,
+      "video": {
+        "codec_name": "h264",
+        "width": 3840,
+        "height": 2160,
+        "nb_read_frames": "96"
+      },
+      "audio_check": {
+        "audio": {
+          "codec_name": "aac",
+          "channels": 2,
+          "sample_rate": "48000",
+          "start_time": "0.000000",
+          "duration": "4.010646",
+          "bit_rate": "192403"
+        },
+        "video_seconds": 3.999958,
+        "first_frame": 550,
+        "decoded_sample_frames": 192511,
+        "peak_dbfs": [
+          -10.467,
+          -9.653
+        ],
+        "rms_dbfs": [
+          -21.801,
+          -22.256
+        ],
+        "min_100ms_interior_dbfs": -23.822,
+        "probes": [
+          {
+            "second": 0.713,
+            "delay_samples": -840,
+            "delay_ms": -17.5,
+            "correlation": 0.9965,
+            "level_dbfs": -24.359
+          },
+          {
+            "second": 1.939,
+            "delay_samples": -840,
+            "delay_ms": -17.5,
+            "correlation": 0.9973,
+            "level_dbfs": -22.592
+          },
+          {
+            "second": 3.166,
+            "delay_samples": -840,
+            "delay_ms": -17.5,
+            "correlation": 0.9974,
+            "level_dbfs": -22.457
+          }
+        ]
+      }
+    },
+    {
+      "name": "Astra_RainLine_03.mp4",
+      "bytes": 37268437,
+      "sha256": "1e80cf6d4903a2153ec16d1943e4ecd0d877572181f6d044c74d7fbb66d767eb",
+      "unchanged_after_restart": null,
+      "video": {
+        "codec_name": "h264",
+        "width": 3840,
+        "height": 2160,
+        "nb_read_frames": "96"
+      },
+      "audio_check": {
+        "audio": {
+          "codec_name": "aac",
+          "channels": 2,
+          "sample_rate": "48000",
+          "start_time": "0.000000",
+          "duration": "4.010646",
+          "bit_rate": "192567"
+        },
+        "video_seconds": 3.999958,
+        "first_frame": 1036,
+        "decoded_sample_frames": 192511,
+        "peak_dbfs": [
+          -15.087,
+          -15.913
+        ],
+        "rms_dbfs": [
+          -27.717,
+          -27.909
+        ],
+        "min_100ms_interior_dbfs": -28.914,
+        "probes": [
+          {
+            "second": 0.713,
+            "delay_samples": -840,
+            "delay_ms": -17.5,
+            "correlation": 0.9974,
+            "level_dbfs": -28.547
+          },
+          {
+            "second": 1.939,
+            "delay_samples": -840,
+            "delay_ms": -17.5,
+            "correlation": 0.997,
+            "level_dbfs": -29.55
+          },
+          {
+            "second": 3.166,
+            "delay_samples": -840,
+            "delay_ms": -17.5,
+            "correlation": 0.9976,
+            "level_dbfs": -28.891
+          }
+        ]
+      }
+    }
+  ],
+  "runs": [
+    {
+      "peak_board_MiB": 5291,
+      "events": [
+        "ASTRA_MIX start old=1 new=2",
+        "ASTRA_MIX include=1",
+        "ASTRA_EXPORT_START 3840x2160 output=Astra_RainLine.mp4",
+        "ASTRA_MIX end active=1 restored=1",
+        "ASTRA_EXPORT_END ok=0 bytes=6474897 shots=1 Astra_RainLine.mp4",
+        "ASTRA_FILM_RETURN take=1 complete=0 cancel=1 elapsed=84",
+        "ASTRA_MIX released",
+        "ASTRA_BACK take=1 expected=1 restored=1 mode=0",
+        "ASTRA_MIX start old=1 new=3",
+        "ASTRA_MIX include=1",
+        "ASTRA_EXPORT_START 3840x2160 output=Astra_RainLine_02.mp4",
+        "ASTRA_MIX end active=1 restored=1",
+        "ASTRA_EXPORT_END ok=1 bytes=53058608 shots=1 Astra_RainLine_02.mp4",
+        "ASTRA_FILM_RETURN take=2 complete=1 cancel=0 elapsed=516",
+        "ASTRA_MIX released",
+        "ASTRA_BACK take=2 expected=1 restored=1 mode=0",
+        "ASTRA_FILM_RETURN take=3 complete=0 cancel=1 elapsed=49",
+        "ASTRA_BACK take=3 expected=1 restored=1 mode=0",
+        "ASTRA_MOVIE_CHECK complete errors=0"
+      ]
+    },
+    {
+      "peak_board_MiB": 5226,
+      "events": [
+        "ASTRA_MIX start old=1 new=2",
+        "ASTRA_MIX include=1",
+        "ASTRA_EXPORT_START 3840x2160 output=Astra_RainLine_03.mp4",
+        "ASTRA_MIX end active=1 restored=1",
+        "ASTRA_EXPORT_END ok=1 bytes=37268437 shots=1 Astra_RainLine_03.mp4",
+        "ASTRA_FILM_RETURN take=1 complete=1 cancel=0 elapsed=516",
+        "ASTRA_MIX released",
+        "ASTRA_BACK take=1 expected=1 restored=1 mode=0",
+        "ASTRA_FILM_RETURN take=2 complete=0 cancel=1 elapsed=49",
+        "ASTRA_BACK take=2 expected=1 restored=1 mode=0",
+        "ASTRA_MOVIE_CHECK complete errors=0"
+      ]
+    }
+  ]
+}

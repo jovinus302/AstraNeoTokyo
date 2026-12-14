@@ -1,6 +1,7 @@
 #include "AstraArt.h"
 
 #if WITH_EDITOR
+#include "RainDistrict.h"
 #include "AssetCompilingManager.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Engine/StaticMesh.h"
@@ -8,6 +9,9 @@
 #include "MaterialEditingLibrary.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialExpressionCustom.h"
+#include "Materials/MaterialExpressionCollectionParameter.h"
+#include "Materials/MaterialExpressionPerInstanceCustomData.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "Materials/MaterialExpressionSubstrate.h"
 #include "Materials/MaterialExpressionTextureObject.h"
 #include "MeshDescription.h"
@@ -45,6 +49,35 @@ namespace RainArt
         Args.TopLevelFlags = RF_Public | RF_Standalone;
         Args.SaveFlags = SAVE_NoError;
         return UPackage::SavePackage(Package, Obj, *File, Args);
+    }
+
+    // Share weather and the nearest street shelters across materials in a world.
+    // Preserve the parameter ids when regenerating the scene or part of the kit.
+    static UMaterialParameterCollection* Weather()
+    {
+        auto* Collection=Asset<UMaterialParameterCollection>(TEXT("Surface"),TEXT("MPC_Shower"));
+        if (Collection && (Collection->ScalarParameters.IsEmpty() || Collection->VectorParameters.Num()<ARainDistrict::CoverLimit))
+        {
+            Collection->PreEditChange(nullptr);
+            if (Collection->ScalarParameters.IsEmpty())
+            {
+                for (const TCHAR* Key : {TEXT("RainLevel"),TEXT("WetFilm")})
+                {
+                    FCollectionScalarParameter& P=Collection->ScalarParameters.AddDefaulted_GetRef();
+                    P.ParameterName=Key;
+                    P.DefaultValue=.86f;
+                }
+            }
+            for (int32 I=Collection->VectorParameters.Num();I<ARainDistrict::CoverLimit;++I)
+            {
+                FCollectionVectorParameter& P=Collection->VectorParameters.AddDefaulted_GetRef();
+                P.ParameterName=ARainDistrict::CoverSlot(I);
+                P.DefaultValue=FLinearColor(1000.f,1000.f,-1000.f,-1000.f);
+            }
+            Collection->PostEditChange();
+            if (!Save(Collection)) return nullptr;
+        }
+        return Collection;
     }
 
     // All strings here are non-localized asset identifiers in ASCII.
@@ -85,6 +118,14 @@ namespace RainArt
         Settings.bRemoveDegenerates = true;
         Settings.DistanceFieldResolutionScale = DistanceFieldScale;
         Mesh->GetNaniteSettings().bEnabled = Nanite != 0;
+        // Reserve fine clusters on repeated, eye-level silhouettes at spawn.
+        // Limit the allocation per distinct mesh, independent of instance count.
+        const bool bAtStreet = Name.StartsWith(TEXT("Motor")) || Name.StartsWith(TEXT("Ped"))
+            || Name.StartsWith(TEXT("Shop")) || Name.StartsWith(TEXT("Cook")) || Name.StartsWith(TEXT("Guest"));
+        const bool bFittings = Name.StartsWith(TEXT("Vend")) || Name.StartsWith(TEXT("Marquee"))
+            || Name.StartsWith(TEXT("Lantern")) || Name == TEXT("Bollard") || Name == TEXT("Cone")
+            || Name == TEXT("Guard") || Name == TEXT("CrestCoin") || Name == TEXT("Marker");
+        Mesh->GetNaniteSettings().TargetMinimumResidencyInKB = Nanite && (bAtStreet || bFittings) ? 512u : 0u;
 
         FMeshDescription Desc;
         FStaticMeshAttributes Attrib(Desc);
@@ -197,9 +238,17 @@ bool UAstraArt::MakeSurface(const FString& Name, const FString& Shader, const TA
     Mat->bTangentSpaceNormal = true;
     Mat->BlendMode = (Mode & 16) ? BLEND_TranslucentGreyTransmittance : ((Mode & 2) ? BLEND_Additive : BLEND_Opaque);
     Mat->bIsSky = (Mode & 8) != 0;
+    // This thin shadow multiplies pavement that has already received fog.
+    // Fogging its clear margin a second time lights the entire bounding quad.
+    if (Name == TEXT("M_Contact")) Mat->bUseTranslucencyVertexFog = false;
 
     auto* Custom = CastChecked<UMaterialExpressionCustom>(Node(Mat, TEXT("Custom"), -750, -180));
-    Custom->Code = Shader;
+    // Some exposed installations have flexible illuminated threads. Keep
+    // the vertex motion separate so the pixel graph can still use derivatives.
+    FString Pixel, Deformation;
+    const bool bMoves = Shader.Split(TEXT("// ASTRA_VERTEX"), &Pixel, &Deformation);
+    Custom->Code = bMoves ? Pixel : Shader;
+    Mat->MaxWorldPositionOffsetDisplacement = bMoves ? 245.f : 0.f;
     Custom->Description = Name;
     Custom->OutputType = CMOT_Float3;
     Custom->Inputs.Empty();
@@ -221,9 +270,42 @@ bool UAstraArt::MakeSurface(const FString& Name, const FString& Shader, const TA
     if (Shader.Contains(TEXT("EyePos"), ESearchCase::CaseSensitive)) Input(TEXT("EyePos"), TEXT("CameraPositionWS"));
     if (Shader.Contains(TEXT("ObjPos"), ESearchCase::CaseSensitive)) Input(TEXT("ObjPos"), TEXT("ObjectPositionWS"));
     if (Shader.Contains(TEXT("Selector"), ESearchCase::CaseSensitive)) Input(TEXT("Selector"), TEXT("PerInstanceCustomData"));
+    if (Shader.Contains(TEXT("LampCode"), ESearchCase::CaseSensitive))
+    {
+        auto* Switches=CastChecked<UMaterialExpressionPerInstanceCustomData>(
+            Input(TEXT("LampCode"),TEXT("PerInstanceCustomData")));
+        Switches->DataIndex=1;
+    }
     if (Shader.Contains(TEXT("PartRGB"), ESearchCase::CaseSensitive)) Input(TEXT("PartRGB"), TEXT("ParticleColor"));
     if (Shader.Contains(TEXT("PartA"), ESearchCase::CaseSensitive)) Input(TEXT("PartA"), TEXT("ParticleColor"), 4);
     if (Shader.Contains(TEXT("LifeT"), ESearchCase::CaseSensitive)) Input(TEXT("LifeT"), TEXT("DynamicParameter"));
+    if (Shader.Contains(TEXT("BeadSeed"), ESearchCase::CaseSensitive)) Input(TEXT("BeadSeed"), TEXT("DynamicParameter"), 1);
+    for (const TCHAR* Key : {TEXT("RainLevel"),TEXT("WetFilm")})
+    {
+        if (!Shader.Contains(Key, ESearchCase::CaseSensitive)) continue;
+        UMaterialParameterCollection* Collection=RainArt::Weather();
+        if (!Collection) return false;
+        const FCollectionScalarParameter* Parameter=Collection->ScalarParameters.FindByPredicate(
+            [Key](const FCollectionScalarParameter& Item) { return Item.ParameterName==Key; });
+        if (!Parameter) return false;
+        auto* Param=CastChecked<UMaterialExpressionCollectionParameter>(Input(Key,TEXT("CollectionParameter")));
+        Param->Collection=Collection;
+        Param->ParameterName=Key;
+        Param->ParameterId=Parameter->Id;
+    }
+    if (Shader.Contains(TEXT("Cover00"),ESearchCase::CaseSensitive))
+    {
+        UMaterialParameterCollection* Collection=RainArt::Weather();
+        if (!Collection) return false;
+        for (const FCollectionVectorParameter& P : Collection->VectorParameters)
+        {
+            auto* Param=CastChecked<UMaterialExpressionCollectionParameter>(
+                Input(*P.ParameterName.ToString(),TEXT("CollectionParameter")));
+            Param->Collection=Collection;
+            Param->ParameterName=P.ParameterName;
+            Param->ParameterId=P.Id;
+        }
+    }
     for (int32 T = 0; T < Textures.Num(); ++T)
     {
         const FString Label = FString::Printf(TEXT("Art%d"), T);
@@ -232,6 +314,21 @@ bool UAstraArt::MakeSurface(const FString& Name, const FString& Shader, const TA
         Tex->Texture = LoadObject<UTexture2D>(nullptr, *TexturePath);
         if (!Tex->Texture) return false;
         Tex->SamplerType = Tex->Texture->SRGB ? SAMPLERTYPE_Color : SAMPLERTYPE_LinearColor;
+    }
+
+    if (bMoves)
+    {
+        auto* Move = CastChecked<UMaterialExpressionCustom>(Node(Mat, TEXT("Custom"), -710, 610));
+        Move->Code = Deformation;
+        Move->Description = TEXT("Swim");
+        Move->OutputType = CMOT_Float3;
+        Move->Inputs.Empty();
+        for (const auto& Source : Custom->Inputs)
+        {
+            if (Deformation.Contains(Source.InputName.ToString(),ESearchCase::CaseSensitive))
+                Move->Inputs.Add(Source);
+        }
+        Mat->GetEditorOnlyData()->WorldPositionOffset.Connect(0,Move);
     }
 
     if (Mode & (2|8|16))

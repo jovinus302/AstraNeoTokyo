@@ -1,0 +1,8 @@
+ASTRA_MODE drone at X=-2400.000 Y=-170.000 Z=90.150
+ASTRA_FILM_PLAY take=1 length=60.000
+ASTRA_FILM_RETURN take=1 complete=0 cancel=1 elapsed=49
+ASTRA_BACK take=1 expected=1 restored=1 mode=1
+ASTRA_FILM_PLAY take=2 length=60.000
+ASTRA_FILM_RETURN take=2 complete=0 cancel=1 elapsed=49
+ASTRA_BACK take=2 expected=1 restored=1 mode=1
+ASTRA_MOVIE_CHECK complete errors=0

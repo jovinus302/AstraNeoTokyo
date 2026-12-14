@@ -1,0 +1,25 @@
+{
+  "samples": 60,
+  "start_s": 0.1667,
+  "end_s": 59.1667,
+  "camera_read_offset_frames": -1,
+  "peak_error_metres": 0.0157,
+  "peak_pitch_yaw_error_degrees": 0.0285,
+  "peak_fov_error_degrees": 0.0085,
+  "film_return": [
+    "take=1 complete=1 cancel=0 elapsed=1439",
+    "take=2 complete=0 cancel=1 elapsed=49"
+  ],
+  "control_return": [
+    "take=1 expected=1 restored=1 mode=0",
+    "take=2 expected=1 restored=1 mode=0"
+  ],
+  "lens_samples": 60,
+  "focus_cache_offset_frames": -1,
+  "aperture_offset_frames": 0,
+  "focus_min_cm": 55.154,
+  "focus_max_cm": 10400.0,
+  "aperture_min_f_number": 2.8104,
+  "peak_dioptre_error": 1.6e-05,
+  "peak_aperture_error": 4.6e-05
+}

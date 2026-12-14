@@ -17,38 +17,11 @@ def streets():
             mesh.quad((0,0,0),X,Y,colour,alpha,mat="Road")
         mesh.save()
 
-    mesh = Foundry("Kerb",0)
-    # Four-metre stone kerb with tactile paving, gutter strip and covers.
-    for i in range(5):
-        mesh.box((i*.8-1.6,.015,.054),(.797,.204,.167),'888885',99,.014)
-        mesh.box((i*.8-1.6,.21,.004),(.796,.178,.018),'484b51',181,.004)
-    for i in range(13):
-        x = (i-6)*4/13
-        mesh.box((x,-.36,.134),(.303,.30,.015),'c49342',101,.003)
-        for k in range(4):
-            mesh.box((x,-.459+k*.066,.145),(.248,.027,.009),'d09d45',118,.003)
-    mesh.box((1.09,.321,.009),(.57,.302,.025),BLACK,147,.009)
-    for i in range(18):
-        mesh.box((.84+.029*i,.32,.024),(.014,.282,.015),'5b5e61',221)
-    for dy in (-.13,.13,0):
-        mesh.box((1.09,.32+dy,.028),(.548,.016,.016),'51565b',218)
-    mesh.save()
-
-    mesh = Foundry("Manhole",0)
-    mesh.rod((0,0,-.05),(0,0,.007),.372,'27292b',194,n=48)
-    for radius,width in [(.365,.008),(.321,.011),(.31,.004),(.112,.006),(.091,.004)]:
-        mesh.hoop((0,0,.008),radius,width,STEEL,n=48)
-    for j in range(28):
-        with mesh.local(rot=(0,0,j*TAU/28)):
-            for k in range(3):
-                mesh.box((0,.145+.064*k,.01),(.016,.043,.011),'55545a',217)
-    mesh.save()
-
-    mesh = Foundry("Bollard",.28)
-    mesh.profile((0,0,0),[(0,.097),(.018,.1),(.04,.072),(.704,.067),(.748,.057),(.76,.021)],IRON,207,n=20)
-    for z in [.55,.62]:
-        mesh.rod((0,0,z),(0,0,z+.046),.069,'ffd78d',41,"Lamp",n=20)
-    mesh.save()
+    import paving
+    paving.kerb(False)
+    paving.kerb(True)
+    paving.cover()
+    paving.bollard()
 
     mesh = Foundry("Skydome",0,False)
     mesh.bulb((0,0,0),1000,WHITE,255,"Sky",96,48)
@@ -66,6 +39,7 @@ def signs():
                 for j in [-1,1]:
                     mesh.rod((k*(w*.5-.028),s*depth*.5,j*(h*.5-.027)),
                              (k*(w*.5-.028),s*(depth*.5+.029),j*(h*.5-.027)),.012,IRON,n=6)
+        if name=='Crest': plates.support(mesh)
         mesh.save()
     mesh = Foundry("Arm",0)
     for z in [-1.72,1.72]:
@@ -96,17 +70,77 @@ import nighttrain
 import tarmac
 import glide
 import patrons
+import kitchen
+import plates
+import aquarium
+import decks
 GROUPS = {"street":streets, "signs":signs, "architecture":architecture.build,
           "details":details.build, "walls":walls, "arcade":arcade.build, "corner":corner.build,
           "highrise":highrise.build, "rail":rail.build, "outskirts":outskirts.build,
           "nighttrain":nighttrain.build, "tarmac":tarmac.build, "glide":glide.build,
-          "patrons":patrons.build}
+          "patrons":patrons.build, "kitchen":kitchen.build, "plates":plates.build,
+          "aquarium":aquarium.build, "decks":decks.build}
+
+
+def save_library(families):
+    """Arrange local meshes only after their original coordinates have been exported."""
+    scene=bpy.context.scene
+    bpy.context.view_layer.update()
+    cols=14
+    rows=sum(ceil(len(group)/cols) for _,group in families)
+    row=0
+    span=3.5
+    for index,(title,group) in enumerate(families):
+        collection=bpy.data.collections.new(f"{index+1:02d}  {title}")
+        scene.collection.children.link(collection)
+        for k,obj in enumerate(sorted(group,key=lambda item:item.name)):
+            for parent in list(obj.users_collection):
+                parent.objects.unlink(obj)
+            collection.objects.link(obj)
+            # Display spacing only. Alt-G and Alt-S return any selected part
+            # to the district's authored origin and actual metre scale.
+            lo=V(tuple(min(p[i] for p in obj.bound_box) for i in range(3)))
+            hi=V(tuple(max(p[i] for p in obj.bound_box) for i in range(3)))
+            scale=2.68/max(.001,(hi-lo).length)
+            obj["generator"]=title
+            obj["authored_size_m"]=tuple(hi-lo)
+            obj["preview_scale"]=scale
+            obj.scale=(scale,)*3
+            centre=V(((cols-1)*.5-k%cols,row+k//cols-(rows-1)*.5,0))*span
+            obj.location=centre-(lo+hi)*(.5*scale)
+        row+=ceil(len(group)/cols)
+    note=bpy.data.texts.new("Rain Line  |  Mesh library")
+    note.write("One collection per generator. Positions and uniform scales are for inspection.\n"
+               "Clear Location and Scale on selected objects to view at full size on their original pivots.\n"
+               "Finish contains the vertex tints and parameter masks used by the Unreal materials.\n"
+               "The Unreal project supplies the surface graphs, textures, arrangement and animation.\n")
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type!='VIEW_3D': continue
+            space=area.spaces.active
+            space.shading.color_type='VERTEX'
+            space.overlay.show_floor=False
+            space.overlay.show_axis_x=False
+            space.overlay.show_axis_y=False
+            region=space.region_3d
+            region.view_perspective='ORTHO'
+            region.view_location=(0,0,0)
+            region.view_rotation=Euler((.764,0,pi)).to_quaternion()
+            region.view_distance=max(cols,rows)*span*1.24
+    bpy.context.view_layer.update()
+    bpy.ops.wm.save_as_mainfile(filepath=str(FOLDER.parent / "Astra.blend"))
+
+
 if __name__=="__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     groups = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else GROUPS
+    library = os.getenv("ASTRA_BLEND")=="1"
+    families=[]
     for group in groups:
+        if library: existing=set(bpy.data.objects.keys())
         random.seed(8237)
         GROUPS[group]()
-    if os.getenv("ASTRA_BLEND")=="1":
-        bpy.ops.wm.save_as_mainfile(filepath=str(FOLDER.parent / "Astra.blend"))
+        if library: families.append((group,[o for o in bpy.data.objects if o.name not in existing]))
+    if library:
+        save_library(families)
     print("ASTRA_KIT_COMPLETE",flush=True)

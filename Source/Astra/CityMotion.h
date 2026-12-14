@@ -14,6 +14,7 @@ struct FMovingSet
     TArray<FTransform> Now;
     TArray<FTransform> Before;
     TArray<float> Livery;
+    TArray<uint8> LampCodes;
 
     void Commit(ARainLife& Actor,FName Name);
 };
@@ -25,12 +26,13 @@ struct FCityMotion
     void Step(float Dt);
 
     void Place(FName Key,const FVector& Position,const FRotator& Rot,float Style=0.f,const FVector& Size=FVector::OneVector);
-    void Place(FName Key,const FTransform& Pose,float Style=0.f);
+    void Place(FName Key,const FTransform& Pose,float Style=0.f,int32 LampCode=INDEX_NONE);
     UPointLightComponent* Lamp(const FLinearColor& Color,float Reach,float Size,float Spread,float Volume,bool bSpot=false);
     void Rapid();
     void Fleet();
     void Street(float Dt);
     void Foot();
+    void Service();
     bool RoadClear(const FVector& Crossing) const;
 
     ARainLife& Owner;

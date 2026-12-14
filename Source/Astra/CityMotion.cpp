@@ -26,17 +26,24 @@ void FMovingSet::Commit(ARainLife& Actor,FName Name)
             Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Mesh->SetGenerateOverlapEvents(false);
             Mesh->bAffectDistanceFieldLighting = false;
-            if (Id.StartsWith(TEXT("Wake")) || Id==TEXT("Spume") || Id==TEXT("Shaft") || Id.EndsWith(TEXT("print")))
+            if (Id.StartsWith(TEXT("Wake")) || Id.StartsWith(TEXT("Windscreen")) || Id.StartsWith(TEXT("ShuttlePane")) ||
+                Id==TEXT("Spume") || Id==TEXT("Shaft") || Id.EndsWith(TEXT("print")))
                 Mesh->SetCastShadow(false);
             if (Id==TEXT("Spume") || Id.EndsWith(TEXT("print"))) Mesh->SetCullDistances(7780,7880);
+            if (Id==TEXT("Wiper")) Mesh->SetCullDistances(7200,8900);
+            if (Id.StartsWith(TEXT("Cook")) || Id.StartsWith(TEXT("Baker")) ||
+                Id.StartsWith(TEXT("Stir")) || Id.StartsWith(TEXT("Guest")) || Id==TEXT("Skimmer"))
+                Mesh->SetCullDistances(6700,8100);
             if (Id.StartsWith(TEXT("Ped")) || Id.StartsWith(TEXT("PVC")) || Id==TEXT("Sleeve") || Id==TEXT("Trouser") || Id==TEXT("Calf") || Id==TEXT("Shoe"))
                 Mesh->SetCullDistances(14100,17300);
             if (Id.StartsWith(TEXT("Shuttle")) || Id.StartsWith(TEXT("Wake")))
                 Mesh->SetCullDistances(59700,63000);
-            Mesh->SetNumCustomDataFloats(1);
+            Mesh->SetNumCustomDataFloats(LampCodes.IsEmpty()?1:2);
             Mesh->AddInstances(Now,false,false,false);
             for (int32 I=0;I<Livery.Num();++I)
                 Mesh->SetCustomDataValue(I,0,Livery[I],false);
+            for (int32 I=0;I<LampCodes.Num();++I)
+                Mesh->SetCustomDataValue(I,1,LampCodes[I],false);
             Mesh->SetHasPerInstancePrevTransforms(true);
             Actor.AddInstanceComponent(Mesh);
             Mesh->RegisterComponent();
@@ -68,10 +75,21 @@ void FCityMotion::Place(FName Key,const FVector& Position,const FRotator& Rot,fl
     Place(Key,FTransform(Rot,Position,Size),Style);
 }
 
-void FCityMotion::Place(FName Key,const FTransform& Pose,float Style)
+void FCityMotion::Place(FName Key,const FTransform& Pose,float Style,int32 LampCode)
 {
     auto& Batch = Moving.FindOrAdd(Key);
     if (bInit) Batch.Livery.Add(Style);
+    // Keep fleet colours and the wiper phase stationary when a brake or indicator toggles.
+    if (LampCode!=INDEX_NONE)
+    {
+        const int32 I=Batch.Now.Num();
+        if (bInit) Batch.LampCodes.Add(uint8(LampCode));
+        else if (Batch.Mesh && Batch.LampCodes.IsValidIndex(I) && Batch.LampCodes[I]!=LampCode)
+        {
+            Batch.LampCodes[I]=uint8(LampCode);
+            Batch.Mesh->SetCustomDataValue(I,1,float(LampCode),false);
+        }
+    }
     FTransform Cm = Pose;
     Cm.ScaleTranslation(100.);
     Batch.Now.Add(Cm);
@@ -140,11 +158,16 @@ void FCityMotion::Rapid()
 void FCityMotion::Step(float Dt)
 {
     Camera = Owner.Eye*.01;
-    T = Owner.Seconds;
+    T = Owner.ExpressClock;
     if (Mask&1) Rapid();
-    if (Mask&2) Street(Dt);
     if (Mask&4) Fleet();
-    if (Mask&8) Foot();
+    T = Owner.Seconds;
+    if (Mask&2) Street(Dt);
+    if (Mask&8)
+    {
+        Foot();
+        Service();
+    }
     int32 Count=0;
     for (auto& Item : Moving)
     {

@@ -6,6 +6,8 @@
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "Engine/GameViewportClient.h"
+#include "Widgets/SWindow.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -65,11 +67,12 @@ void ARainWalker::BeginPlay()
             FParse::Value(Args,TEXT("EyePitch="),StillDirection.Pitch);
             FParse::Value(Args,TEXT("EyeYaw="),StillDirection.Yaw);
             FParse::Value(Args,TEXT("EyeFOV="),StillFOV);
-            CheckDuration = 1;
+            CheckDuration = FParse::Param(Args,TEXT("Burst")) ? FMath::Max(1,CheckDuration) : 1;
         }
         Sample = -FMath::Max(2,PauseFrames);
 #if !UE_BUILD_SHIPPING
-        bTestControls = Check==TEXT("Controls");
+        bFilmProbe = Check==TEXT("Film") || Check==TEXT("Render") || Check==TEXT("Reel");
+        bTestControls = Check==TEXT("Controls") || bFilmProbe;
 #endif
         UE_LOG(LogTemp,Display,TEXT("ASTRA_CHECK %s :: %s"),*Check,*CapturePath);
     }
@@ -136,6 +139,7 @@ void ARainWalker::SetRain(float Value)
     Rain = FMath::Clamp(Value,0.f,1.f);
     for (TActorIterator<ARainLight> It(GetWorld());It;++It)
     {
+        It->SetSpray(Rain);
         It->Haze->SetFogDensity(FMath::Lerp(.041f,.127f,Rain));
         It->Haze->SetVolumetricFogExtinctionScale(FMath::Lerp(.53f,1.42f,Rain));
     }
@@ -151,10 +155,29 @@ void ARainWalker::Tick(float Dt)
     }
     APlayerController* PC = Cast<APlayerController>(Controller);
     if (!PC || !PC->IsLocalController()) return;
-    if (bTestControls) ProbeControls(PC);
+    if (bFilmProbe) ProbeFilm(PC);
+    else if (bTestControls) ProbeControls(PC);
     auto Press = [&](const FKey& Key) { return PC->WasInputKeyJustPressed(Key); };
     auto Held = [&](const FKey& Key) { return PC->IsInputKeyDown(Key); };
     PromptAge += Dt;
+    FilmNoteTime -= Dt;
+    if (InFilm())
+    {
+        // MRQ disables the viewport at the beginning of each frame. Let
+        // the player's cancel key through while gameplay is suspended.
+        if (bRendering && GetWorld()->GetGameViewport())
+        {
+            if (TSharedPtr<SWindow> Window = GetWorld()->GetGameViewport()->GetWindow())
+                Window->SetAcceptsInput(true);
+        }
+        if (Press(EKeys::Escape) || (bPlaying && Press(EKeys::P))) ExitFilm();
+        return;
+    }
+    if (Press(EKeys::P) || Press(EKeys::R))
+    {
+        StartFilm(PC,Press(EKeys::R));
+        return;
+    }
 
     if (Press(EKeys::F1))
     {
@@ -182,11 +205,20 @@ void ARainWalker::Tick(float Dt)
         int32 W=0,H=0;
         float X=0.f,Y=0.f;
         PC->GetViewportSize(W,H);
-        if (PC->GetMousePosition(X,Y))
+        bool Visible = PC->GetMousePosition(X,Y);
+#if !UE_BUILD_SHIPPING
+        if (bTestControls && ProbePointer.X>=0.)
         {
-            if (Press(EKeys::LeftMouseButton) && FMath::Abs(Y-.886f*H)<.046f*H && FMath::Abs(X-.5f*W)<.186f*W)
+            X = float(ProbePointer.X*W);
+            Y = float(ProbePointer.Y*H);
+            Visible = true;
+        }
+#endif
+        if (!Held(EKeys::LeftMouseButton)) bDragging = false;
+        if (Visible && W>0 && H>0)
+        {
+            if (Press(EKeys::LeftMouseButton) && FMath::Abs(Y-.886f*H)<.038f*H && FMath::Abs(X-.5f*W)<.177f*W)
                 bDragging = true;
-            if (!Held(EKeys::LeftMouseButton)) bDragging = false;
             if (bDragging) SetRain((X/W-.34f)/.32f);
         }
         if (Press(EKeys::MouseScrollUp)) SetRain(Rain+.05f);
@@ -377,7 +409,7 @@ void ARainHUD::DrawHUD()
     ARainWalker* P = Cast<ARainWalker>(GetOwningPawn());
     if (!P || !Canvas || P->IsChecking()) return;
     const float W = Canvas->SizeX, H = Canvas->SizeY;
-    const float Scale = FMath::Clamp(H/960.f,.78f,2.8f);
+    const float Scale = FMath::Clamp(FMath::Min(W/1490.f,H/921.f),.78f,2.8f);
     const FLinearColor Ice(.41f,.91f,.97f);
     const FLinearColor Paper(.83f,.88f,.89f);
     const FLinearColor Dark(.006f,.012f,.023f,.89f);
@@ -386,29 +418,68 @@ void ARainHUD::DrawHUD()
         DrawText(Str,Tint,X,Y,GEngine->GetMediumFont(),Scale*Mult,false);
     };
 
+    if (P->InFilm()) return;
+    auto Align = [&](const FString& Str,float X,float Y,float Mult,FLinearColor Tint,float Anchor=1.f)
+    {
+        float Width=0.f,Height=0.f;
+        GetTextSize(Str,Width,Height,GEngine->GetMediumFont(),Mult*Scale);
+        Label(Str,X-Width*Anchor,Y,Mult,Tint);
+    };
+    const FLinearColor Mist(.431f,.543f,.632f);
+    if (P->FilmNoteTime>0.f && !P->HasWeatherPanel())
+    {
+        DrawRect(Dark,34*Scale,H-132*Scale,606*Scale,40*Scale);
+        Label(P->FilmNote,47*Scale,H-121*Scale,.96f,Ice);
+    }
     if (P->HasWeatherPanel())
     {
-        DrawRect(Dark,.318f*W,.805f*H,.364f*W,.137f*H);
-        Label(TEXT("RAIN"),W*.34f,H*.832f,1.05f,Paper);
-        Label(FString::Printf(TEXT("%02d%%"),FMath::RoundToInt(100.f*P->GetRain())),W*.618f,H*.832f,1.05f,Ice);
-        DrawRect(FLinearColor(.145f,.18f,.21f),.34f*W,.885f*H,.32f*W,2.5f*Scale);
+        DrawRect(Dark,.318f*W,.805f*H,.364f*W,.147f*H);
+        Label(TEXT("RAIN"),W*.34f,H*.827f,1.13f,Paper);
+        Align(FString::Printf(TEXT("%02d%%"),FMath::RoundToInt(100.f*P->GetRain())),W*.66f,H*.827f,1.13f,Ice);
+        Align(TEXT("Drag or scroll     /     G to close"),W*.5f,H*.831f,.91f,Mist,.5f);
+        DrawRect(FLinearColor(.108f,.167f,.205f),.34f*W,.885f*H,.32f*W,2.5f*Scale);
         DrawRect(Ice,.34f*W,.885f*H,.32f*W*P->GetRain(),2.5f*Scale);
+        for (int32 J=0;J<=8;++J)
+        {
+            DrawRect(Mist,(.34f+.04f*J)*W,.893f*H,Scale,(J%4?2.f:5.f)*Scale);
+        }
         DrawRect(Paper,(.34f+.32f*P->GetRain())*W-3*Scale,.877f*H,6*Scale,.019f*H);
-        Label(TEXT("Drizzle"),W*.34f,H*.903f,.91f,Paper);
-        Label(TEXT("Downpour"),W*.604f,H*.903f,.91f,Paper);
+        Label(TEXT("Drizzle"),W*.34f,H*.907f,.95f,Paper);
+        Align(TEXT("Downpour"),W*.66f,H*.907f,.95f,Paper);
     }
     if (P->HasHelp())
     {
-        DrawRect(Dark,38*Scale,48*Scale,341*Scale,266*Scale);
-        DrawRect(Ice,38*Scale,48*Scale,3*Scale,266*Scale);
-        Label(TEXT("ASTRA    /    RAIN LINE"),61*Scale,67*Scale,1.3f,Ice);
-        const TCHAR* Lines[] = {TEXT("WASD     Move     /     Shift     Accelerate"),TEXT("Tab     Walk or fly"),TEXT("Q   E     Descend or climb"),TEXT("G     Rain slider     /     [   ]     Intensity"),TEXT("F1     GPU timings"),TEXT("H     Hide guide     /     Esc     Close")};
-        float Y = 111;
-        for (const TCHAR* Line : Lines)
+        DrawRect(Dark,34*Scale,39*Scale,351*Scale,432*Scale);
+        DrawRect(Ice,34*Scale,39*Scale,2*Scale,432*Scale);
+        Label(TEXT("RAIN LINE"),56*Scale,57*Scale,1.29f,Ice);
+        Align(P->IsSurveying()?TEXT("DRONE"):TEXT("WALK"),362*Scale,61*Scale,.93f,Mist);
+        float Y = 88.f;
+        auto Rule = [&]()
         {
-            Label(Line,61*Scale,Y*Scale,1.f,Paper);
-            Y+=27;
-        }
+            DrawRect(FLinearColor(.087f,.132f,.173f),56*Scale,Y*Scale,306*Scale,Scale);
+            Y+=12.f;
+        };
+        auto Action = [&](const TCHAR* Keys,const TCHAR* Meaning)
+        {
+            Label(Keys,56*Scale,Y*Scale,.965f,Ice);
+            Label(Meaning,151*Scale,Y*Scale,1.04f,Paper);
+            Y+=27.f;
+        };
+        Rule();
+        Action(TEXT("MOUSE"),TEXT("Look around"));
+        Action(TEXT("W A S D"),TEXT("Move"));
+        Action(TEXT("SHIFT"),TEXT("Move faster"));
+        Action(TEXT("TAB"),TEXT("Fly or land"));
+        Action(TEXT("Q  /  E"),TEXT("Descend or climb"));
+        Rule();
+        Action(TEXT("G"),TEXT("Rain slider"));
+        Action(TEXT("[   ]"),TEXT("Drizzle to downpour"));
+        Action(TEXT("P"),TEXT("Play Last Train   /   60 s"));
+        Action(TEXT("R"),TEXT("Render 4K MP4"));
+        Rule();
+        Action(TEXT("F1"),TEXT("GPU timings"));
+        Action(TEXT("H"),TEXT("Hide guide"));
+        Action(TEXT("ESC"),TEXT("Stop film, close or exit"));
     }
     else if (P->PromptAge<5.4f && !P->HasWeatherPanel())
     {

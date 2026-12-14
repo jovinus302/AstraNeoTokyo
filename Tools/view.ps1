@@ -17,9 +17,14 @@ if ($EditorGame) {
 $ArgsList += @('-unattended','-nosplash','-nosound','-NoP4','-NoLiveCoding','-NoWrite',
     '-windowed','-ForceRes',"-ResX=$Width","-ResY=$Height",'-NoVSync',"-AstraCheck=$Path",
     "-Rain=$Rain","-Warm=$Warm","-Frames=$Frames","-AstraDuration=$Seconds","-CapturePath=$Folder","-abslog=$Log")
+if ($More -match '-CheckSound|-LiveMix') {
+    $ArgsList = @($ArgsList | Where-Object { $_ -ne '-nosound' })
+    $ArgsList += '-AudioMixer'
+    if ($More -match '-CheckSound') { $ArgsList += '-DeterministicAudio' }
+}
 if ($Path -ne 'Controls') { $ArgsList += '-NoScreenMessages' }
 if (!$Presented) { $ArgsList += '-RenderOffscreen' }
-if ($Path -ne 'Bench') { $ArgsList += @('-UseFixedTimeStep','-fps=24') }
+if ($Path -ne 'Bench' -and $More -notmatch '-WallTime') { $ArgsList += @('-UseFixedTimeStep','-fps=24') }
 else { $ArgsList += '-csvGpuStats' }
 if ($More.Trim()) { $ArgsList += ($More.Trim() -split ' +') }
 if ($Exec) { $ArgsList += ('-ExecCmds="' + $Exec + '"') }
@@ -33,7 +38,26 @@ if (Select-String -LiteralPath $Log -Pattern 'Failed to compile Material|Default
 if ($Path -eq 'Controls' -and !(Select-String -LiteralPath $Log -Pattern 'ASTRA_CONTROL_CHECK complete errors=0' -Quiet)) {
     throw "Controls check failed. See $Log"
 }
-if ($Path -eq 'Bench') {
+if ($Path -in @('Film','Render','Reel')) {
+    if (!(Select-String -LiteralPath $Log -Pattern 'ASTRA_MOVIE_CHECK complete errors=0' -Quiet)) {
+        throw "Film or control restoration check failed. See $Log"
+    }
+    if ($Path -eq 'Render' -and $More -match '-RetryRender') {
+        if (!(Select-String -LiteralPath $Log -Pattern 'ASTRA_EXPORT_END ok=0' -Quiet) -or
+            !(Select-String -LiteralPath $Log -Pattern 'ASTRA_EXPORT_END ok=1' -Quiet) -or
+            !(Test-Path -LiteralPath "$Folder\Astra_RainLine.mp4.partial") -or
+            !(Test-Path -LiteralPath "$Folder\Astra_RainLine_02.mp4")) {
+            throw "Render retry lost the partial file or failed to create a fresh movie. See $Log"
+        }
+    } elseif ($Path -eq 'Render' -and $More -match '-AbortRender') {
+        if (!(Select-String -LiteralPath $Log -Pattern 'ASTRA_EXPORT_END ok=0' -Quiet) -or
+            (Get-ChildItem -LiteralPath $Folder -Filter '*.mp4' -File)) {
+            throw "Render cancellation check failed. See $Log"
+        }
+    } elseif ($Path -eq 'Render' -and !(Select-String -LiteralPath $Log -Pattern 'ASTRA_EXPORT_END ok=1' -Quiet)) {
+        throw "MP4 export failed. See $Log"
+    }
+} elseif ($Path -eq 'Bench') {
     if (!(Test-Path -LiteralPath "$Folder\RainLine.csv")) { throw "No CSV file in $Folder" }
 } elseif (!(Test-Path -LiteralPath "$Folder\0000.png")) {
     throw "No frame in $Folder"

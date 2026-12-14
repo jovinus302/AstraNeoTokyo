@@ -128,6 +128,7 @@ struct FRainSky
     {
         static const FName Hulls[] = {TEXT("Shuttle0"),TEXT("Shuttle1"),TEXT("Shuttle2")};
         static const FName Wakes[] = {TEXT("Wake0"),TEXT("Wake1"),TEXT("Wake2")};
+        static const FName Glazing[] = {TEXT("ShuttlePane0"),TEXT("ShuttlePane1"),TEXT("ShuttlePane2")};
         TArray<TPair<double,FVector>,TInlineAllocator<12>> Near;
         const double Time=City.T;
         for (const auto& Flight : Flights)
@@ -143,6 +144,7 @@ struct FRainSky
             const FVector Here(Flight.East?Along:Fixed,Flight.East?Fixed:Along,Alt);
             const FVector Size(Flight.Size);
             City.Place(Hulls[Style],Here,Rot,Flight.Style,Size);
+            City.Place(Glazing[Style],Here,Rot,Flight.Style,Size);
             City.Place(Wakes[Style],Here,Rot,Flight.Style,Size);
             const double Range = FVector::Distance(Here,City.Camera);
             if (Range<52.) Near.Emplace(Range,Here);
@@ -162,6 +164,7 @@ struct FRainSky
             const float Tint=J ? 14.497f : 6.679f;
             const double Scale=J ? .822 : .763;
             City.Place(Hulls[Kind],Here,Rot,Tint,FVector(Scale));
+            City.Place(Glazing[Kind],Here,Rot,Tint,FVector(Scale));
             // A short plume fits inside a curved service lane.
             const double Stretch=1.-FMath::Min(.603,FMath::Abs(Delta)*.014);
             const double Mount = (Kind ? 2.93 : 2.581);

@@ -1,6 +1,8 @@
 """Small-scale market props, utility furniture, wires and lamps."""
 import random
 from foundry import *
+import streetpaper
+from kiosk import vend
 
 
 def condenser():
@@ -24,63 +26,6 @@ def condenser():
     for j in range(2):
         m.tube([(.446,0,-.16+j*.074),(.571,0,-.16+j*.074),(.60,.018,-.27),
                 (.604+j*.061,.091,-.531),(.661+j*.06,.033,-.615),(.702+j*.064,-.29,-.614)],.021,'807970',122)
-    m.save()
-
-
-def vend(index):
-    m = Foundry("Vend"+str(index),.47)
-    tint = ["be263b","d7d7cb","16558c"][index]
-    lamp = ['fff7dc','bdf5ff','c3d8ff'][index]
-    m.box((0,0,.93),(.969,.73,1.852),tint,163,.04)
-    m.box((0,.369,.978),(.915,.034,1.69),'d5d5cc',138,.014)
-    m.box((0,.394,1.317),(.873,.033,.884),lamp,104,.013,"Lamp")
-    rnd = random.Random(index+2055)
-    for j in range(3):
-        z = .912+j*.282
-        m.box((0,.452,z),(.866,.116,.049),IRON,193,.006)
-        m.box((0,.514,z+.036),(.857,.016,.012),lamp,153,mat="Lamp")
-        for i in range(9):
-            x = (i-4)*.093
-            c = rnd.choice([RED,'187483','f89045','652a41','1ba2a9','497741','f09f27','285398'])
-            height = rnd.uniform(.131,.194)
-            m.profile((x,.451,z+.043),[(0,.036),(height*.7,.038),(height*.82,.036),(height*.94,.024),(height,.024)],c,73,'Lamp',12)
-            m.rod((x,.451,z+.059),(x,.451,z+.118),.039,rnd.choice([BONE,WHITE,'fff2b2']),56,'Lamp',12)
-            m.quad((x,.491,z+.095),X*.054,-Z*.065,WHITE,240,'Menu',(.991,.991),(i+.003,j+.003))
-            m.rod((x,.451,z+.128),(x,.451,z+.137),.039,c,137,n=10)
-            m.rod((x,.451,z+.041+height),(x,.451,z+.054+height),.025,STEEL,n=8)
-            m.box((x,.517,z),(.051,.015,.017),rnd.choice([BLUE,ROSE,AMBER]),139,mat='Lamp')
-    m.box((0,.396,.561),(.903,.075,.633),tint,129,.015)
-    m.box((-.096,.436,.407),(.592,.046,.23),BLACK,218,.022)
-    m.box((-.096,.465,.472),(.554,.036,.064),STEEL,198,.009)
-    m.box((.294,.446,.654),(.209,.051,.366),IRON,226,.011)
-    m.box((.29,.477,.721),(.147,.018,.086),'6efedc',82,mat='Lamp')
-    m.rod((.296,.465,.571),(.296,.493,.571),.048,BLACK,191,n=14)
-    m.box((-.12,.453,.718),(.482,.059,.179),BLACK,76)
-    m.panel((-.12,.484,.718),.47,.161,"Lintel")
-    for j in range(8):
-        m.box((0,.381,.086+j*.015),(.694,.035,.007),BLACK,171)
-    for s in [-1,1]:
-        m.box((s*.39,-.053,.018),(.131,.572,.048),BLACK,111)
-        m.quad((s*.487,0,.92),Y*(-s*.514),-Z*.578,WHITE,255,"Crest")
-    m.save()
-
-
-def lantern(index):
-    m = Foundry("Lantern"+str(index),0)
-    c = ['f26925','ffb74e','f9341b'][index]
-    rows = [(-.256,.109),(-.237,.149),(-.19,.181),(-.103,.204),(.093,.204),(.19,.184),(.235,.151),(.254,.116)]
-    m.profile((0,0,0),rows,c,117 if index!=2 else 122,"Rice",n=32)
-    for j in range(22):
-        z = -.221+j*.021
-        r = .202 - max(0,abs(z)-.103)*.276
-        m.hoop((0,0,z),r+.004,.004,'772516',63,'Lamp',n=23,detail=4)
-    for s in [-1,1]:
-        m.rod((0,0,s*.244),(0,0,s*.294),.124,'271a1a',132,n=16)
-    m.rod((0,0,.28),(0,0,.578),.008,IRON,n=6)
-    m.rod((0,0,-.28),(0,0,-.418),.011,RUST,n=6)
-    # Small wire emblems pressed onto the forward paper surface.
-    m.hoop((0,.204,.02),.083,.008,'4a2321',36,axis=Y,n=24)
-    m.tube([(-.064,.207,.026),(-.018,.214,.053),(.064,.206,.046),(.031,.21,-.022),(-.046,.208,-.017)],.009,'5a2622',84)
     m.save()
 
 
@@ -144,7 +89,12 @@ def bicycle():
 
 
 def utilities():
+    from paving import bolt_down
     m = Foundry("Pole",.35)
+    bolt_down(m,0,0,.008,.153)
+    m.rod((0,0,.016),(0,0,.251),.153,"50535b",184,"Granite",n=18)
+    for z in (.053,.198,.584):
+        m.hoop((0,0,z),.151,.017,'918573',197,'Granite',n=22)
     m.rod((0,0,0),(0,0,11.72),.143,'656260',79,n=14,r2=.093)
     for z in (1.35,4.52,5.71,7.19,8.684,10.374,11.414):
         m.rod((0,0,z),(0,0,z+.181),.143,IRON,169)
@@ -163,10 +113,8 @@ def utilities():
         m.hoop((0,.406,6.773+j*.135),.261,.019,IRON,n=16)
     for j in range(4):
         m.tube([(.122,.272,7.697),(.245,.181,7.934),(.26,-.243,8.08+j*.099),(.018,-.371,7.69)],.019,BLACK)
-    for j in range(11):
-        with m.local((0,0,.73+j*.126),(0,0,j*1.614)):
-            m.quad((0,.145,0),X*.138,-Z*(.051+.011*(j%5)),'b4aa96',138,'Menu',(.987,.987),(j+.004,j%3+.004))
     m.box((.178,0,1.429),(.121,.374,.753),'343538',139,.011)
+    streetpaper.pole(m)
     m.save()
 
     m = Foundry("Wires",0)
@@ -189,6 +137,7 @@ def utilities():
     m.save()
 
     m = Foundry("StreetLamp",.3)
+    bolt_down(m,0,0,.008,.191)
     m.profile((0,0,0),[(0,.19),(.115,.179),(.274,.102),(5.773,.06)],IRON,194,n=14)
     m.tube([(0,0,5.713),(0,.063,5.95),(0,.274,6.19),(0,.669,6.37),(0,1.472,6.43)],.065,IRON,212,n=12)
     m.box((0,1.794,6.401),(.491,1.021,.171),IRON,213,.047)
@@ -198,12 +147,39 @@ def utilities():
     m.save()
 
     m = Foundry("Guard",0)
+    paint='StreetMetal'
     for x in [-1.24,0,1.24]:
-        m.rod((x,0,.031),(x,0,.827),.049,IRON,192)
-        m.rod((x,0,.691),(x,0,.774),.052,'f5bb60',61,"Lamp")
-        m.box((x,0,.056),(.18,.166,.079),STEEL,181,.016)
+        m.rod((x,0,.031),(x,0,.827),.049,'425261',174,paint,n=20)
+        # A translucent-looking orange band over a darker backing and a small tack.
+        m.rod((x,0,.698),(x,0,.772),.052,'eca347',55,paint,n=22)
+        m.rod((x,0,.726),(x,0,.746),.0526,'ffeabb',47,paint,n=22)
+        m.rod((x,.049,.712),(x,.054,.712),.005,IRON,224,paint,n=7)
+        bolt_down(m,x,0,.006,.099)
+        m.box((x,0,.056),(.18,.166,.079),'596369',177,.016,paint)
+        for k in [.113,.585,.694,.78]:
+            m.hoop((x,0,k),.051,.006,'80786c',198,paint,n=20,detail=5)
+        m.profile((x,0,.811),[(0,.052),(.012,.055),(.021,.051),(.024,.032)],'68737d',208,paint,20)
+        m.rod((x,0,.834),(x,0,.838),.024,'3b4751',189,paint,n=10)
+        m.rod((x,0,.082),(x,0,.135),.063,'293845',196,paint,n=20)
+        for z in [.268,.641]:
+            m.rod((x,0,z-.041),(x,0,z+.041),.056,'253341',189,paint,n=20)
+            # Cast clamshell fitting with a hex head and washer on the exposed face.
+            m.rod((x,.049,z),(x,.059,z),.021,'87827a',183,paint,n=15)
+            m.rod((x,.059,z),(x,.069,z),.014,ZINC,222,paint,n=6)
+            m.rod((x,.068,z),(x,.073,z),.007,IRON,224,paint,n=7)
+            for s in [-1,1]:
+                if x*s>0: continue
+                m.rod((x+s*.016,0,z),(x+s*.096,0,z),.042,IRON,186,paint,n=16)
+                m.hoop((x+s*.091,0,z),.041,.0041,'6f665b',182,paint,axis=X,n=15,detail=5)
+                m.rod((x+s*.065,.037,z),(x+s*.065,.046,z),.008,ZINC,215,paint,n=6)
     for z in [.268,.641]:
-        m.rod((-1.25,0,z),(1.25,0,z),.037,STEEL,221)
+        m.rod((-1.24,0,z),(1.24,0,z),.033,'61707b',185,paint,n=16)
+    # Faded inspection tab faces the road. No writing on the reflector.
+    m.box((0,.047,.468),(.066,.014,.123),'253039',142,.005,paint)
+    m.box((0,.056,.468),(.054,.007,.112),'b2b2a2',82,.003,paint)
+    for j in range(3):
+        m.box((-.007+j*.009,.062,.466),(.004,.003,.063-j*.014),IRON,177,0,paint)
+    m.rod((0,.058,.508),(0,.064,.508),.005,ZINC,224,paint,n=6)
     m.save()
 
 
@@ -254,7 +230,7 @@ def stalls():
 def build():
     for index in range(3):
         vend(index)
-        lantern(index)
+        streetpaper.lamp(index)
     condenser()
     pipes()
     bicycle()

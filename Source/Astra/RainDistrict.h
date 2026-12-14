@@ -27,6 +27,19 @@ public:
 
     UPROPERTY(VisibleAnywhere, Category="Rain Line")
     TArray<FVector> DripSockets;
+
+    /** World-space min XY and max XY in cm. Shop axes are cardinal. */
+    UPROPERTY(VisibleAnywhere, Category="Rain Line")
+    TArray<FVector4> Shelters;
+
+    static constexpr int32 CoverLimit = 16;
+    static FName CoverSlot(int32 I) { return FName(*FString::Printf(TEXT("Cover%02d"),I)); }
+
+    /** A food counter's left-hand pot defines the cook's origin and direction. */
+    UPROPERTY(VisibleAnywhere, Category="Rain Line")
+    TArray<FTransform> Kitchens;
+    UPROPERTY(VisibleAnywhere, Category="Rain Line")
+    TArray<FTransform> Diners;
 };
 
 /** Shared exposure and atmospheric state for the player, Sequencer and MRQ. */
@@ -36,6 +49,7 @@ class ASTRA_API ARainLight : public AActor
     GENERATED_BODY()
 public:
     ARainLight();
+    void SetSpray(float Rain);
 
     UPROPERTY(VisibleAnywhere, Category="Rain Line")
     TObjectPtr<class USkyLightComponent> Fill;

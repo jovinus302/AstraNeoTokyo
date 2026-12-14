@@ -1,0 +1,47 @@
+{
+  "x_inclusive": [
+    1510,
+    1890
+  ],
+  "y_rule": "round(964 - 0.013*(x - 1510))",
+  "sample": "F1 screenshot in Controls, Rec.709 weighted display RGB, luma 2 px above minus luma 2 px below",
+  "rows": [
+    "y_offset",
+    "mean",
+    "median"
+  ],
+  "before": [
+    [
+      -12,
+      1.407,
+      0.946
+    ],
+    [
+      0,
+      19.686,
+      21.162
+    ],
+    [
+      12,
+      -1.694,
+      -1.503
+    ]
+  ],
+  "after": [
+    [
+      -12,
+      0.93,
+      0.349
+    ],
+    [
+      0,
+      -0.005,
+      1.507
+    ],
+    [
+      12,
+      -1.904,
+      -1.222
+    ]
+  ]
+}

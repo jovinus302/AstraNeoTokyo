@@ -1,6 +1,8 @@
 """The facade kit, authored from the pavement datum, in metres."""
 import random
 from foundry import *
+from shelter import canopies
+import streetpaper
 
 
 def shutter(m, x, width, z=1.28, height=2.55, y=-.19):
@@ -21,13 +23,53 @@ def counter(m,base,seed):
         for j in range(2):
             x = -1.35+j*2.56
             # Burners, cylindrical stock kettles with handles and ladles.
-            m.rod((x,-.11,1.01),(x,-.11,1.105),.203,BLACK)
-            m.hoop((x,-.11,1.11),.165,.014,BLUE,148,"Lamp",n=14)
-            m.profile((x,-.11,1.11),[(0,.165),(.04,.208),(.278,.213),(.291,.229),(.305,.224)],STEEL,234)
-            m.rod((x,-.11,1.414),(x,-.11,1.421),.184,'5e4132',96)
+            # Enamel range, hob and cast-iron trivet with an open gap for each gas jet.
+            m.profile((x,-.11,.998),[(0,.181),(.006,.193),(.016,.195),(.028,.193),(.052,.193),
+                      (.072,.202),(.081,.2),(.085,.172),(.09,.168)],'24292c',198,n=28)
+            m.hoop((x,-.11,1.022),.193,.0038,STEEL,207,n=27,detail=5)
+            m.rod((x,.079,1.038),(x,.115,1.038),.025,BLACK,164,n=14)
+            m.rod((x,.114,1.038),(x,.119,1.038),.021,STEEL,226,n=13)
+            m.box((x+.001,.122,1.047),(.005,.007,.02),RUST,94,.001)
+            for i in range(4):
+                with m.local((x,-.11,1.071),rot=(0,0,i*TAU/4+.402)):
+                    m.box((.163,0,.019),(.097,.024,.048),'2d3030',169,.006)
+                    m.box((.187,0,.003),(.035,.041,.032),'414243',148,.005)
+            for i in range(41):
+                a=TAU*i/41
+                with m.local((x+.155*cos(a),-.11+.155*sin(a),1.085),rot=(0,.6+.29*sin(a*5),a)):
+                    m.profile((0,0,0),[(0,.004),(.008,.008),(.016,.006),(.032+.002*sin(a*15),.001)],
+                              '4584ff',219,'Kettle',6)
+            # Slightly elliptical stockpot, turned under the rim and held by four rivets.
+            m.profile((x,-.11,1.11),[(0,.16),(.008,.178),(.021,.193),(.04,.208),(.064,.209),
+                      (.266,.213),(.281,.215),(.289,.223),(.298,.224),(.306,.222),
+                      (.307,.217),(.296,.211),(.275,.208),(.261,.206)],STEEL,234,n=34,caps=False)
+            m.rod((x,-.11,1.375),(x,-.11,1.391),.209,'8a481d' if j==0 else '975b34',73,'Kettle',n=34)
+            flakes=random.Random(seed+79*j+3027)
+            for n in range(117):
+                a=flakes.uniform(0,TAU)
+                radius=flakes.uniform(.034,.194)
+                c=(x+radius*cos(a),-.11+radius*sin(a),1.391+flakes.uniform(-.001,.001))
+                if n<69:
+                    r=flakes.uniform(.002,.012)
+                    m.bulb(c,(r,r,r*.294),flakes.choice(['cca76e','966139','bb7838']),54,'Kettle',7,4)
+                elif n<97:
+                    m.hoop(c,flakes.uniform(.004,.008),.00194,flakes.choice(['4b672f','6b7a3d','9caa62']),69,n=8,detail=4)
+                else:
+                    with m.local(c,rot=(.257,.218,a)):
+                        m.box((0,0,0),(.024,.013,.008),flakes.choice(['a17a4e','9d5133','d8b485','314231']),108,.0021)
+            m.hoop((x,-.11,1.407),.222,.0053,ZINC,213,n=35)
+            m.hoop((x,-.11,1.18),.208,.0023,'8a8f91',201,n=32,detail=5)
+            m.hoop((x,-.11,1.162),.208,.0018,'696c71',193,n=32,detail=5)
             for k in (-1,1):
-                m.box((x+.243*k,-.11,1.34),(.121,.041,.042),BLACK,164,.007)
-            m.hoop((x,-.11,1.415),.22,.012,ZINC,197,n=24)
+                m.box((x+.211*k,-.11,1.331),(.017,.139,.071),IRON,211,.0068)
+                for s in (-1,1):
+                    m.rod((x+.213*k,-.11+s*.044,1.33),(x+.244*k,-.11+s*.044,1.338),
+                        .011,STEEL,208,n=11)
+                    m.bulb((x+.215*k,-.11+s*.063,1.321),(.008,.008,.008),'b8a99b',233,'Works',9,6)
+                m.tube([(x+.223*k,-.152,1.339),(x+.261*k,-.18,1.349),(x+.282*k,-.164,1.349),
+                        (x+.282*k,-.056,1.349),(x+.261*k,-.04,1.349),(x+.223*k,-.068,1.339)],
+                        .0128,BLACK,207,n=9)
+                m.box((x+.281*k,-.11,1.349),(.036,.096,.029),'2c2622',164,.009)
             m.tube([(x-.11,-.145,1.358),(x-.15,-.115,1.596),(x-.156,-.126,1.655),(x-.134,-.138,1.664)],.009,ZINC,218)
             m.rod((x+.052,-.239,1.374),(x+.129,-.269,1.587),.014,'583f2c',116)
         for j in range(5):
@@ -71,12 +113,20 @@ def counter(m,base,seed):
             m.profile((x,.575,.615),[(0,.164),(.041,.206),(.094,.201),(.113,.186)],'8a2b26',84,n=18)
 
 
-def shelf(m,x,y,width,light,rnd):
-    m.box((x,y-.131,1.43),(width,.084,2.30),light,44,mat='Lamp')
+def shelf(m,x,y,width,light,rnd,kitchen=False):
+    if kitchen:
+        # Planked backing absorbs light behind the steam. Warm valances below
+        # the shelves still pick out the cast glass and paper labels.
+        m.box((x,y-.131,1.43),(width,.084,2.30),'633e31',85,mat='Timber')
+        for j in range(19):
+            m.box((x-width*.5+(j+.5)*width/19,y-.084,1.43),(width/19-.007,.015,2.3),
+                  ('714d39','5e3931','492f27','724a35')[j%4],98,.002,'Timber')
+    else:
+        m.box((x,y-.131,1.43),(width,.084,2.30),light,44,mat='Lamp')
     for k in range(4):
         z = .503+k*.45
         m.box((x,y,z),(width,.31,.052),IRON,168,.009)
-        m.box((x,y+.12,z-.023),(width*.95,.015,.025),light,112,mat="Lamp")
+        m.box((x,y+.12,z-.023),(width*.95,.015,.025),light,91 if kitchen else 112,mat="Lamp")
         count = int(width/.138)
         for j in range(count):
             if rnd.random()<.095: continue
@@ -126,7 +176,24 @@ def shop(index):
             m.box((door,-.044,z),(.69,.062,.026),trim,115)
         m.box((1.504,-.22,1.33),(.119,.297,2.69),trim,97)
         # Backlit bottle rack and open kitchen.
-        shelf(m,-.422,-1.01,3.74,light,rnd)
+        shelf(m,-.422,-1.01,3.74,light,rnd,True)
+        m.rod((-2.31,-.608,2.554),(1.46,-.608,2.554),.015,STEEL,209)
+        for j in range(6):
+            px=-1.984+.396*j+.261*(j//2)
+            blade=(j+index)%3
+            stop=2.177+.096*sin(3*j)+.051*blade
+            m.tube([(px,-.625,2.488),(px,-.628,2.565),(px,-.596,2.573),
+                    (px,-.586,2.508),(px,-.61,2.48)],.005,STEEL,194,n=6)
+            m.rod((px,-.61,2.49),(px,-.616,stop),.009,STEEL,176,n=8)
+            m.rod((px,-.61,2.47),(px,-.612,2.331),.018,'633622',86,n=8)
+            if blade==1:
+                m.box((px,-.616,stop-.036),(.083,.009,.102),ZINC,191,.004)
+            else:
+                with m.local((px,-.619,stop-.05),(-pi*.5,.1*j,.26*j)):
+                    m.profile((0,0,0),[(-.035,.025),(-.026,.044),(-.014,.059),(.008,.064),
+                              (.012,.062),(-.009,.059),(-.024,.041),(-.026,.021)],
+                              'a36f46' if blade else STEEL,198,n=16)
+                    m.hoop((0,0,.009),.064,.003,STEEL,212,n=16,detail=5)
         counter(m,(-.43,.13,.101),index)
         for j in range(9):
             x = -2.12+j*.416
@@ -188,30 +255,10 @@ def shop(index):
     for i in range(3):
         m.tube([(x-side*.15,.17,1.62),(x-side*.12,.26,1.485-.07*i),
                 (x,.214,1.431-.09*i),(x+side*.026,.17,1.361-.07*i)],.009,BLACK)
+    streetpaper.joinery(m,index)
+    if index in (0,5,7):
+        streetpaper.hangers(m)
     m.save()
-
-
-def canopies():
-    for index,col in enumerate(['992c29','21404a','b6773f','443453','3b4140','ddd4b4']):
-        m = Foundry("Awning"+str(index),.25)
-        w = 4.93
-        slope = .338 if index%3 else .229
-        reach = [1.6,1.31,1.03,1.23,1.55,.986][index]
-        with m.local((0,reach*.5,-slope*reach*.5),(-slope,0,0)):
-            m.box((0,0,0),(w,reach*1.061,.049),col,99,.009)
-            for i in range(13):
-                x=(i-6)*.4
-                m.box((x,0,.028),(.041,reach*1.063,.019),BONE if index in [2,5] else col,105,.005)
-        m.box((0,reach,-reach*slope-.087),(w,.044,.183),col,91,.008)
-        m.box((0,reach+.024,-reach*slope-.147),(w,.014,.016),BONE,84)
-        m.rod((-2.46,reach-.049,-reach*slope-.061),(2.46,reach-.049,-reach*slope-.061),.035,STEEL)
-        for s in [-1,1]:
-            x=s*2.299
-            m.rod((x,0,-.67),(x,reach-.051,-reach*slope-.065),.025,IRON)
-            m.rod((x,0,.044),(x,reach-.051,-reach*slope-.067),.018,STEEL)
-            m.rod((x*.815,.33,-slope*.33-.073),(x*.18,.33,-slope*.33-.073),.025,
-                  COOL if index%2 else AMBER,175,"Lamp")
-        m.save()
 
 
 def soffits():

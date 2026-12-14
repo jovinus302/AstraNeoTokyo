@@ -1,0 +1,66 @@
+{
+  "scope": "Archived Win64 builds. Native window and sound. No test camera, resolution, rain or quality overrides. Timed exit, isolated user directory, console queries and startup screenshot.",
+  "archived": {
+    "m-a": {
+      "image_resolution": [
+        1920,
+        1080
+      ],
+      "readbacks": {
+        "r.ScreenPercentage": 71,
+        "r.Lumen.HardwareRayTracing": 0,
+        "r.DynamicGlobalIlluminationMethod": 1,
+        "r.ReflectionMethod": 1
+      },
+      "spawn": "player at X=-2400.000 Y=-170.000 Z=90.150 rain 0.86",
+      "exit": "LogExit: Exiting."
+    },
+    "m-b": {
+      "image_resolution": [
+        1920,
+        1080
+      ],
+      "readbacks": {
+        "r.ScreenPercentage": 75,
+        "r.Lumen.HardwareRayTracing": 0,
+        "r.DynamicGlobalIlluminationMethod": 1,
+        "r.ReflectionMethod": 1
+      },
+      "spawn": "player at X=-2400.000 Y=-170.000 Z=90.150 rain 0.86",
+      "exit": "LogExit: Exiting."
+    },
+    "m-c": {
+      "image_resolution": [
+        1920,
+        1080
+      ],
+      "readbacks": {
+        "r.ScreenPercentage": 75,
+        "r.Lumen.HardwareRayTracing": 0,
+        "r.DynamicGlobalIlluminationMethod": 1,
+        "r.ReflectionMethod": 1
+      },
+      "spawn": "player at X=-2400.000 Y=-170.000 Z=90.150 rain 0.86",
+      "exit": "LogExit: Exiting."
+    },
+    "m-d": {
+      "image_resolution": [
+        1920,
+        1080
+      ],
+      "readbacks": {
+        "r.ScreenPercentage": 75,
+        "r.Lumen.HardwareRayTracing": 0,
+        "r.DynamicGlobalIlluminationMethod": 1,
+        "r.ReflectionMethod": 1
+      },
+      "spawn": "player at X=-2400.000 Y=-170.000 Z=90.150 rain 0.86",
+      "exit": "LogExit: Exiting."
+    }
+  },
+  "final_cook": [
+    "LogInit: Display: Success - 0 error(s), 0 warning(s)",
+    "BUILD SUCCESSFUL",
+    "AutomationTool exiting with ExitCode=0 (Success)"
+  ]
+}
