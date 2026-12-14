@@ -1,0 +1,16 @@
+/Binaries/
+/Build/Windows/FileOpenOrder/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/.vs/
+/.vscode/
+/Builds/
+/Movies/
+/Work/
+*.sln
+*.suo
+*.user
+*.VC.db
+__pycache__/
+*.py[co]

@@ -1,0 +1,40 @@
+# Frame-time measurements
+
+## Method
+
+Development Win64, 1920 × 1080 windowed with the real swap chain, VSync and frame cap off, DX12 SM6, no audio. This host has an i9-14900, 64 GB system memory and a GeForce RTX 3050 with 6 GB. Numbers here are from the packaged bootstrap, never PIE. The four-second fixed-step review captures are separate from performance runs.
+
+Run `Tools/bench.ps1 -Presented -Name Run -Seconds 45 -Warm 260` in PowerShell and then `python Tools/timings.py Run`. The player starts UE's CSV profiler after warm-up, advances the camera by elapsed game time, ends profiling at the route marker, then waits for the CSV writer. No PNG captures in the benchmark. Raw samples sit in `Work/Run/RainLine.csv`. A separate nvidia-smi process records board memory, utilization, clock and power about every 250 ms, beginning before launch. The total includes the desktop and other applications. The UE `GPUMem/LocalUsedMB` counter reports local application usage during the route. Neither value is the size of the texture pool. The telemetry can miss excursions shorter than the sample interval.
+
+Use the arithmetic mean of CSV FrameTime for average ms. For the 1% low, take the mean of the slowest ceiling(N / 100) samples, including hitches. Convert each interval to fps with 1000 / ms. The 99th percentile is a separate boundary. Queue timings overlap. Summing every CSV GPU counter would double count work. Use the overlay for graphics and asynchronous compute queue breakdowns.
+
+| Route time | Eye in metres | Pitch, yaw |
+|---|---|---|
+| 0% | −24, −1.7, 1.42 | 4, 2 |
+| 18% | −3, 0.65, 1.61 | 2, −12 |
+| 37% | 21, −0.48, 1.71 | 12, 8 |
+| 47% | 33, 0.45, 3.1 | 21, −4 |
+| 58% | 28, 1.78, 13.2 | 21, −39 |
+| 74% | 7, 0, 53 | −32, −18 |
+| 88% | −21, −2, 156 | −27, 8 |
+| 100% | −46, 0, 303 | −21, 31 |
+
+Linearly interpolate the values at 78° horizontal FOV. The implementation lives in [RainPlayer.cpp](../Source/Astra/RainPlayer.cpp). The benchmark runs with the standard rain value of 86%.
+
+## A · Lighting choice
+
+These passes cover the initial street and the first display revision before the extra counter detailing. Only the last two form a controlled GI comparison. The initial version differs in geometry, input resolution, fog, reflection sampling and light count.
+
+| Run | Samples | Mean ms / fps | Slowest 1% ms / fps | P99 ms | Local peak MiB | Total peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| [Initial 58%](measurements/AHigh.json) | 4,327 | 10.397 / 96.18 | 17.217 / 58.08 | 14.959 | 2,014 | 4,556 |
+| [71% screen probes](measurements/AFull.json) | 2,555 | 17.608 / 56.79 | 29.056 / 34.42 | 28.201 | 2,186 | 3,862 |
+| [71% irradiance volume](measurements/ALite.json) | 2,783 | 16.167 / 61.85 | 29.175 / 34.28 | 27.215 | 2,085 | 3,891 |
+
+The GPU driver reported by Unreal was 610.88. The captured console readbacks matched 71% TSR, reflection downsample 1 and Lumen gather mode 1 at High and 0 at Medium. For the cheaper pass add `-Exec "sg.GlobalIlluminationQuality 1,r.Lumen.FinalGatherMethod"`. See the [initial counters](measurements/AHigh.csv), [High counters](measurements/AFull.csv) and [Medium counters](measurements/ALite.csv).
+
+High averaged 16.97 ms GPU time, including a 7.34 ms graphics-queue Lumen reflection pass. Medium saved 1.44 ms per frame with a comparable slowest 1%. High had a single 33.65 ms frame over budget and Medium a 66.89 ms outlier. The contact light at the food stand was more distinct at High. Keep software Lumen High for this block. Full tracing retained sharper fine breaks in the reflected lettering than downsample 2. This already exceeds the planned 4 ms reflection allocation. Recheck with the district and weather before locking quality. Hardware ray tracing and MegaLights are off. These results establish a working software path, with no claimed hardware RT speed comparison.
+
+### Street gate
+
+After the second detail and exposure review, the [m-a run](measurements/ATag.json) captured 2,484 frames in 44.985 s at 71% with High GI. The final frame interval averaged 18.110 ms (55.22 fps), with a 32.240 ms slowest percentile (31.02 fps), 30.865 ms P99 and 48.195 ms worst. Two frames exceeded 33.33 ms. [Application counters](measurements/ATag.csv) peaked at 2,187 MiB and [board readings](measurements/ATag-board.csv) at 4,583 MiB across 221 observations. Local memory has room, while long frames are close to the time limit.
