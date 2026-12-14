@@ -21,7 +21,7 @@ if ($Path -ne 'Controls') { $ArgsList += '-NoScreenMessages' }
 if (!$Presented) { $ArgsList += '-RenderOffscreen' }
 if ($Path -ne 'Bench') { $ArgsList += @('-UseFixedTimeStep','-fps=24') }
 else { $ArgsList += '-csvGpuStats' }
-if ($More) { $ArgsList += ($More -split ' +') }
+if ($More.Trim()) { $ArgsList += ($More.Trim() -split ' +') }
 if ($Exec) { $ArgsList += ('-ExecCmds="' + $Exec + '"') }
 $Process = Start-Process -FilePath $Target -ArgumentList $ArgsList -WindowStyle Hidden -PassThru -Wait -RedirectStandardOutput "$Folder\play.out" -RedirectStandardError "$Folder\play.err"
 if (!(Test-Path -LiteralPath $Log)) { throw "Game failed to start ($($Process.ExitCode))" }

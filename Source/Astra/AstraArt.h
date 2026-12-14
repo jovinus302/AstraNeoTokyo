@@ -19,4 +19,7 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Astra|Art")
     static void FinishArt();
+
+    UFUNCTION(BlueprintCallable, Category="Astra|Art")
+    static bool MakeWeather();
 };

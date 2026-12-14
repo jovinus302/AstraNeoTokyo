@@ -22,6 +22,7 @@ if ($AllArt) {
     Invoke-KitProgram letterpress python @('Tools\letterpress.py')
     Invoke-KitProgram posters python @('Tools\posters.py')
     Invoke-KitProgram patina python @('Tools\patina.py')
+    Invoke-KitProgram commute python @('Tools\commute.py')
     $env:ASTRA_BLEND = if ($BlendFile) { '1' } else { '0' }
     Invoke-KitProgram kit blender ($factory + 'Tools\kit.py')
 }
@@ -29,7 +30,7 @@ Build-AstraEditor
 $env:ASTRA_SEED = [string]$Seed
 $env:ASTRA_RINGS = [string]$Rings
 $env:ASTRA_ONLY = ''
-$env:ASTRA_STEPS = if ($AllArt) { 'art,surface,kit,level' } else { 'level' }
+$env:ASTRA_STEPS = if ($AllArt) { 'art,surface,kit,weather,level' } else { 'level' }
 if (!(Test-Path -LiteralPath "$Root\Content\Maps\RainLine.umap")) {
     Invoke-AstraScript prepare ASTRA_PREPARED -NullRHI
 }

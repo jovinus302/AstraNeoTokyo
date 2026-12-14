@@ -54,3 +54,14 @@ These three packaged runs share the original 45 s path, 71% TSR, software Lumen 
 ### District gate
 
 The [m-b run](measurements/BTag.json) confirmed 75% input, High GI and downsample 2. In 44.985 seconds it delivered 2,602 frames at 17.288 ms mean (57.84 fps). P99 was 19.705 ms, the slowest 1% averaged 20.876 ms (47.90 fps) and one frame reached 34.867 ms. [Local accounting](measurements/BTag.csv) peaked at 2,257 MiB and [total board use](measurements/BTag-board.csv) at 4,341 MiB. The graphics queue reported a 4.97 ms Lumen reflection mean. The final gate also includes different skyline geometry, lighting and the new service links. The controlled B2 measurements above isolate the change in tracing resolution.
+
+## C · All motion and Niagara enabled
+
+Both 1080p Development runs used 75% input, software Lumen High, reflection factor 2, rain at 86%, 260 warm-up frames and all motion and precipitation systems.
+
+| Run | Samples | Mean ms / fps | Slowest 1% ms / fps | P99 ms | Local peak MiB | Total peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| [Integrated C1](measurements/P1Bench.json) | 2,429 | 18.522 / 53.99 | 25.919 / 38.58 | 22.424 | 2,293 | 3,796 |
+| [Gate m-c](measurements/CTag.json) | 2,451 | 18.359 / 54.47 | 25.136 / 39.78 | 22.306 | 2,300 | 3,954 |
+
+The [gate run](measurements/CTag.csv) took 44.997 s. One frame exceeded 33.33 ms and reached 38.118 ms. The [board trace](measurements/CTag-board.csv) began at 1,604 MiB. Graphics-queue averages were 5.31 ms reflections, 2.11 ms TSR, 0.44 ms translucency and 0.40 ms volumetric fog. The [F1 view](checks/c/gpu.jpg) breaks out the concurrent compute work. The small change in time between C1 and the gate falls within ordinary run variation. Weather and crowds fit the frame allocation with room left for fine-detail polish. Neither run times the offline render.

@@ -192,10 +192,10 @@ bool UAstraArt::MakeSurface(const FString& Name, const FString& Shader, const TA
     UMaterialEditingLibrary::DeleteAllMaterialExpressions(Mat);
     Mat->TwoSided = (Mode & 1) != 0;
     Mat->SetUsageByFlag(MATUSAGE_InstancedStaticMeshes, !(Mode & 4));
-    Mat->SetUsageByFlag(MATUSAGE_Nanite, !(Mode & 6));
+    Mat->SetUsageByFlag(MATUSAGE_Nanite, !(Mode & (2|4|16)));
     Mat->SetUsageByFlag(MATUSAGE_NiagaraSprites, (Mode & 4) != 0);
     Mat->bTangentSpaceNormal = true;
-    Mat->BlendMode = (Mode & 2) ? BLEND_Additive : BLEND_Opaque;
+    Mat->BlendMode = (Mode & 16) ? BLEND_TranslucentGreyTransmittance : ((Mode & 2) ? BLEND_Additive : BLEND_Opaque);
     Mat->bIsSky = (Mode & 8) != 0;
 
     auto* Custom = CastChecked<UMaterialExpressionCustom>(Node(Mat, TEXT("Custom"), -750, -180));
@@ -223,6 +223,7 @@ bool UAstraArt::MakeSurface(const FString& Name, const FString& Shader, const TA
     if (Shader.Contains(TEXT("Selector"), ESearchCase::CaseSensitive)) Input(TEXT("Selector"), TEXT("PerInstanceCustomData"));
     if (Shader.Contains(TEXT("PartRGB"), ESearchCase::CaseSensitive)) Input(TEXT("PartRGB"), TEXT("ParticleColor"));
     if (Shader.Contains(TEXT("PartA"), ESearchCase::CaseSensitive)) Input(TEXT("PartA"), TEXT("ParticleColor"), 4);
+    if (Shader.Contains(TEXT("LifeT"), ESearchCase::CaseSensitive)) Input(TEXT("LifeT"), TEXT("DynamicParameter"));
     for (int32 T = 0; T < Textures.Num(); ++T)
     {
         const FString Label = FString::Printf(TEXT("Art%d"), T);
@@ -233,10 +234,22 @@ bool UAstraArt::MakeSurface(const FString& Name, const FString& Shader, const TA
         Tex->SamplerType = Tex->Texture->SRGB ? SAMPLERTYPE_Color : SAMPLERTYPE_LinearColor;
     }
 
-    if (Mode & 10)
+    if (Mode & (2|8|16))
     {
         auto* Unlit = CastChecked<UMaterialExpressionSubstrateUnlitBSDF>(Node(Mat, TEXT("SubstrateUnlitBSDF"), -350, -160));
-        Unlit->EmissiveColor.Connect(0, Custom);
+        if (Mode & 16)
+        {
+            Unlit->TransmittanceColor.Connect(0, Custom);
+            if (Mode & 32)
+            {
+                auto& Glint = Custom->AdditionalOutputs.AddDefaulted_GetRef();
+                Glint.OutputName = TEXT("Glint");
+                Glint.OutputType = CMOT_Float3;
+                Custom->RebuildOutputs();
+                Unlit->EmissiveColor.Connect(1, Custom);
+            }
+        }
+        else Unlit->EmissiveColor.Connect(0, Custom);
         Mat->GetEditorOnlyData()->FrontMaterial.Connect(0, Unlit);
     }
     else

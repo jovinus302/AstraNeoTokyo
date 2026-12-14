@@ -11,6 +11,7 @@ class ASTRA_API ARainDistrict : public AActor
     GENERATED_BODY()
 public:
     ARainDistrict();
+    virtual void BeginPlay() override;
 
     UFUNCTION(BlueprintCallable, Category="Rain Line")
     int32 Bake(int32 Seed, int32 Rings);

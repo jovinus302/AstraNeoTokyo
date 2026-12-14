@@ -92,9 +92,15 @@ import corner
 import highrise
 import rail
 import outskirts
+import nighttrain
+import tarmac
+import glide
+import patrons
 GROUPS = {"street":streets, "signs":signs, "architecture":architecture.build,
           "details":details.build, "walls":walls, "arcade":arcade.build, "corner":corner.build,
-          "highrise":highrise.build, "rail":rail.build, "outskirts":outskirts.build}
+          "highrise":highrise.build, "rail":rail.build, "outskirts":outskirts.build,
+          "nighttrain":nighttrain.build, "tarmac":tarmac.build, "glide":glide.build,
+          "patrons":patrons.build}
 if __name__=="__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True)
     groups = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else GROUPS

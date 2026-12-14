@@ -15,8 +15,12 @@ public class Astra : ModuleRules
         {
             PrivateDependencyModuleNames.AddRange(new [] {
                 "UnrealEd", "AssetRegistry", "MeshDescription", "StaticMeshDescription",
-                "MaterialEditor", "AssetTools"
+                "MaterialEditor", "AssetTools", "NiagaraEditor", "NiagaraShader", "ContentBrowser", "ContentBrowserData"
             });
+            // 5.9 keeps the lightweight emitter authoring headers internal to the Niagara plugin.
+            // Only the editor builds these assets. Runtime consumes normal cooked Niagara systems.
+            PrivateIncludePaths.Add(System.IO.Path.Combine(EngineDirectory,"Plugins/FX/Niagara/Source/Niagara/Internal"));
+            PrivateIncludePaths.Add(System.IO.Path.Combine(EngineDirectory,"Plugins/FX/Niagara/Source/NiagaraShader/Internal"));
         }
     }
 }
