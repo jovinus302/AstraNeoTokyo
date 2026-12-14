@@ -1,0 +1,14 @@
+# Project-level Codex settings for the Astra Neo-Tokyo capability test.
+# Unattended 6h run: no approval prompts, no sandbox (UE/Blender need GPU + full FS).
+model = "gpt-6.3-astra"
+model_reasoning_effort = "persistent"
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+
+[features]
+prevent_idle_sleep = true
+
+# Unreal MCP (UE 5.9 ModelContextProtocol plugin). The editor must be running
+# with -ModelContextProtocolStartServer for these tools to be available.
+[mcp_servers.unreal-mcp]
+url = "http://127.0.0.1:8000/mcp"
