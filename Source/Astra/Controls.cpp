@@ -51,8 +51,14 @@ void ARainWalker::ProbeControls(APlayerController* PC)
     Inspect(281,TEXT("overlay-image"),!bHelp && !bSlider);
     Button(EKeys::F1,283,285);
     Button(EKeys::A,289,382);
-    Inspect(385,TEXT("wall"),GetActorLocation().Y>-760. && GetActorLocation().Y<-540.);
-    if (Sample==393)
+    Inspect(385,TEXT("guard"),GetActorLocation().Y>-415. && GetActorLocation().Y<-391.);
+    // Back away, follow the kerb and enter the gap after the last stanchion.
+    Button(EKeys::D,389,396);
+    Button(EKeys::W,402,424);
+    Inspect(429,TEXT("gap"),GetActorLocation().X>-2017. && GetActorLocation().X<-1874.);
+    Button(EKeys::A,431,504);
+    Inspect(508,TEXT("wall"),GetActorLocation().Y>-760. && GetActorLocation().Y<-540.);
+    if (Sample==516)
     {
         UE_LOG(LogTemp,Display,TEXT("ASTRA_CONTROL_CHECK complete errors=%d"),TestErrors);
         FPlatformMisc::RequestExit(false);

@@ -147,6 +147,16 @@ Glow = c*(power*tint);
 return c*.24;
 """)
 
+surface("Beacon")("""
+float f = frac(Selector);
+float pulse = pow(saturate(.5+.5*cos(ClockT*3.142+f*36.77)),6.);
+Spec = .048.xxx;
+Micro = .224;
+Bump = float3(0,0,1);
+Glow = VCol.rgb*(.123+(.42+VAlpha)*pulse*13.);
+return VCol.rgb*.151;
+""")
+
 surface("Neon")("""
 float seed = frac(Selector);
 float faulty = step(.74,seed)*smoothstep(.66,1.,sin(ClockT*1.63+seed*172.));
@@ -186,13 +196,16 @@ float2 at = (floor(h.xy*8.)+q*.96+.02)*.125;
 float3 room = Texture2DSampleGrad(Art0,Art0Sampler,at,ddx(UV)*.125,ddy(UV)*.125).rgb;
 float4 drips = Texture2DSample(Art1,Art1Sampler,UV*float2(.64,.27));
 float life = smoothstep(.95,.997,sin(ClockT*.38+h.x*96.))*step(.888,h.y);
-float live = smoothstep(.626+.20*style,.721+.20*style,h.z+.19*life);
+float zone = frac((cell.y+floor(Selector)*12.73)*.74158);
+float office = .047*smoothstep(.77,.91,zone)-.073*(1.-smoothstep(.011,.212,zone));
+float live = smoothstep(.57+.204*style,.69+.204*style,h.z+.211*life+office);
 float strip = smoothstep(.89,.98,frac((cell.y+Selector)*.128));
 float3 tone = lerp(float3(.046,.069,.112),float3(.124,.119,.124),style);
 float3 panel = lerp(float3(.018,.033,.054),tone,metal) * (.56+.35*drips.r+.28*drips.g);
 panel *= .66 + h.x*.33;
-float strength = (.22+2.52*h.y)*(1.-metal)*live;
-Glow = room*(strength + .026*(1.-metal)) + panel*float3(.064,.121,.227);
+float strength = (.35+3.19*h.y)*(1.-metal)*live;
+Glow = room*(strength + .039*(1.-metal)) + panel*float3(.084,.16,.291);
+Glow += lerp(float3(.051,.086,.144),float3(.137,.086,.041),style)*live*(1.-metal)*zone;
 Glow += VCol.rgb*strip*(1.-smoothstep(.009,.023,abs(q.y-.925)))*.37;
 Spec = lerp(float3(.047,.071,.098),.047.xxx,metal);
 Micro = .136 + .28*metal + .065*drips.g;
@@ -281,14 +294,95 @@ float sweep = .55+.45*smoothstep(.0,.87,sin(ClockT*1.6+UV.y*522.));
 return max(rgb-.062,0.)*edge*sweep*float3(.418,1.183,1.582);
 """)
 
+surface("Ticker", "T_Lintel")("""
+float seed = frac(Selector);
+float2 grid = float2(4.,8.);
+float s = UV.x - ClockT*(.107+.061*seed) + seed*18.;
+float cell = fmod(floor(Selector)+floor(s)*7.+16384.,32.);
+float2 idx = float2(fmod(cell,4.),floor(cell*.25));
+float2 at = (idx+.014+float2(frac(s),saturate(UV.y))*.972)/grid;
+float3 rgb = Texture2DSampleGrad(Art0,Art0Sampler,at,ddx(UV)/grid,ddy(UV)/grid).rgb;
+float v = frac(Selector*.731);
+float3 tint = lerp(float3(.61,.86,.99),float3(1.,.78,.562),v);
+float bars = 1.-.146*max(0.,cos(UV.y*339.29))*saturate(1.-fwidth(UV.y)*70.);
+float3 ink = tint*rgb*bars;
+Glow = ink*(1.64+.93*seed);
+Spec = .049.xxx;
+Micro = .236;
+Bump = float3(0,0,1);
+return ink*.155;
+""")
+
+surface("Outskirts","T_Wear_Data")("""
+float2 p = .01*InWorld.xy;
+float2 tile = frac(p/float2(80.,64.)+float2(0.,.5));
+float2 toLane = abs(tile-.5)*float2(80.,64.);
+float2 nearRoad = 1.-smoothstep(float2(4.73,3.87),float2(5.47,4.37),toLane);
+float2 curb = smoothstep(4.1,5.44,toLane)*(1.-smoothstep(5.45,9.68,toLane));
+float4 v = Texture2DSample(Art0,Art0Sampler,p/44.);
+float k = .54+.37*sin(p.x*.32+p.y*.148);
+float g = saturate(curb.x+curb.y);
+float3 signage = lerp(float3(.512,.224,.121),float3(.146,.334,.551),k);
+float grit = saturate(v.g*.36+v.a*.38+v.r*.26);
+float wet = saturate(max(nearRoad.x,nearRoad.y));
+float paint = (1.-smoothstep(.0,.22,min(toLane.x,toLane.y)))*(.7+.4*sin(p.x*.8+p.y*.8));
+Glow = (g+.25*wet)*signage*grit*.683 + float3(.059,.124,.193)*grit + paint*float3(.284,.133,.032);
+Spec = .039.xxx;
+Micro = .499;
+Bump = float3(0,0,1);
+return float3(.048,.061,.067);
+""")
+
+surface("CityFar","T_Rooms")("""
+float2 cell = floor(UV);
+float2 q = frac(UV)-.5;
+float c = dot(cell,float2(113.,13.799))+floor(Selector)*14.27;
+float3 s = frac(float3(c,c*1.23,c)*float3(.1031,.1030,.0973));
+s += dot(s,s.yzx+33.33);
+float3 h = frac((s.xxy+s.yxx)*s.zyx);
+float d = frac(Selector);
+float2 door = 1.-smoothstep(float2(.411-.071*d,.183),float2(.48,.213+.074*d),abs(q+float2(.0,.085)));
+float strip = frac((cell.y+floor(Selector))*.36817);
+float lit = smoothstep(.61+.172*d,.739+.154*d,h.z+.21*step(.879,strip));
+float pane = lerp(door.x*door.y,.336,smoothstep(.263,1.,max(fwidth(UV.x),fwidth(UV.y))));
+float band = step(.982,strip)*smoothstep(.363,.423,q.y);
+float2 roomUV = (floor(h.xy*8.)+(q+.5)*.94+.03)*.125;
+float3 room = Texture2DSampleGrad(Art0,Art0Sampler,roomUV,ddx(UV)*.125,ddy(UV)*.125).rgb;
+float3 light = lerp(float3(1.,.659,.3),float3(.365,.662,1.),saturate(h.x*.94 + .46*d - .113));
+float trim = smoothstep(.313,.485,q.y)*(.41+h.y*.56);
+float frame = smoothstep(.427,.483,abs(q.x));
+float muted = (1.-pane*lit)*(.017*frame+.022*trim+.009);
+Glow = light*(.066+room*1.949)*lit*pane*(.18+1.48*h.y) + VCol.rgb*band*.193;
+Glow += float3(.314,.521,.782)*muted;
+Spec = .036.xxx;
+Micro = .467;
+Bump = float3(0,0,1);
+return float3(.023,.035,.051)*(.69+.81*d);
+""")
+
+surface("Cloud", "T_Sky_Data", 3)("""
+float2 q = UV*2.-1.;
+float f = frac(Selector);
+float db = length(InWorld-EyePos)*.01;
+float feather = (1.-smoothstep(.33,.969,dot(q,q)))*smoothstep(14.,67.,db)*(1.-smoothstep(290.,641.,db));
+float2 uv = UV*.77+float2(.037*Selector,f*1.78);
+float n = Texture2DSample(Art0,Art0Sampler,uv+float2(ClockT*.0027,0)).r;
+float haze = Texture2DSample(Art0,Art0Sampler,uv*2.78+float2(ClockT*.0049,.24)).b;
+float veil = saturate(n*1.46+haze*.64-.54);
+float3 fog = lerp(float3(.038,.087,.172),float3(.139,.088,.126),f*f);
+return fog*(feather*veil*veil)*1.33;
+""")
+
 surface("Sky", "T_Sky_Data", 9)("""
 float3 dir = normalize(InWorld-EyePos);
-float2 sky = dir.xy/(max(.035,dir.z)+.18);
+float2 sky = dir.xy/(.167+.77*dir.z+sqrt(.734*dir.z*dir.z+.033));
 float storm = Texture2DSample(Art0,Art0Sampler,sky*.143+ClockT*.00073).r;
 float veil = Texture2DSample(Art0,Art0Sampler,sky*.066-ClockT*.00024).b;
-float weight = saturate(.71*storm+.41*veil);
-float3 blue = lerp(float3(.021,.047,.104),float3(.004,.011,.028),smoothstep(0.,.75,dir.z));
-float horizon = exp(-4.3*abs(dir.z));
-float3 sodium = float3(.052,.027,.051) * horizon * (.5+dir.y*.43);
-return (blue+sodium)*(.28+weight*1.17);
+float wisps = Texture2DSample(Art0,Art0Sampler,sky*.292+ClockT*.0017).r;
+float weight = smoothstep(.317,.762,.65*storm+.34*veil+.134*wisps);
+float3 blue = lerp(float3(.074,.139,.245),float3(.007,.021,.051),smoothstep(0.,.69,dir.z));
+float horizon = exp(-6.3*abs(dir.z));
+float3 sodium = float3(.111,.024,.038) * horizon * (.53+dir.y*.37+.162*dir.x);
+float3 graded = (blue+sodium)*(.496+weight*.87);
+return lerp(float3(.046,.094,.182),graded,smoothstep(-.178,.069,dir.z));
 """)

@@ -4,7 +4,7 @@ A first-person night market in Unreal Engine 5.9.0. Follow the jellyfish screen 
 
 ## Run
 
-Open `Builds\Windows\Astra.exe` in this checkout. Keep its Windows directory together. A self-contained copy of the milestone build is in `Builds\Milestones\m-a\Windows`. Development Win64, D3D12 SM6, 1920 × 1080 windowed.
+Open `Builds\Windows\Astra.exe` in this checkout. Keep its Windows directory together. Each milestone also has a self-contained copy under `Builds\Milestones\<tag>\Windows`. Development Win64, D3D12 SM6, 1920 × 1080 windowed.
 
 | Input | Action |
 |---|---|
@@ -23,7 +23,7 @@ Open `Builds\Windows\Astra.exe` in this checkout. Keep its Windows directory tog
 Close the editor and package. Use PowerShell from the repository root. The default editor path is in `Tools/env.ps1`. To use a different installation of 5.9 set the session variable `ASTRA_ENGINE` to its Engine folder.
 
 ```powershell
-.\Tools\regenerate.ps1 -Seed 620431 -Rings 0
+.\Tools\regenerate.ps1 -Seed 620431 -Rings 2
 .\Tools\package.ps1
 ```
 
@@ -31,8 +31,15 @@ Regeneration replaces the generated district, lighting rig and player start in t
 
 The Blender kit and procedural textures are original. Tool scripts generate all strokes and icons without fonts, photographs or extracted reference artwork. A small binary transfer format preserves corners, UVs, labels, normals and paint between Blender and the UE importer. The editor constructs Substrate graphs and a seeded PCG bake with instancing batches. Runtime play needs no Blender, Python, editor or MCP service.
 
+The shipped layout uses two rings. Radius zero shortens the street grid for a small test. Open `/Game/Authoring/MarketPlan` to inspect the PCG point layers. The saved points use centimetres, asset-name tags and a Variant attribute for display selection. To compare the saved map to two fresh bakes run the following after building the editor target. The audit writes `Work/district-audit.json` and restores the original seed in the PCG asset.
+
+```powershell
+. .\Tools\env.ps1
+Invoke-AstraScript audit ASTRA_AUDIT_OK -NullRHI
+```
+
 ## Checks and scope
 
-See [plan](docs/PLAN.md), [journal](docs/LOG.md), [street review](docs/review-a.md) and [measurement method](docs/perf.md). Use `Tools/view.ps1 -Path Controls -Name ControlTest -Presented` for a Development input check. Review clips use FFmpeg from PATH. The native game does not use FFmpeg.
+See [plan](docs/PLAN.md), [journal](docs/LOG.md), [street review](docs/review-a.md), [district review](docs/review-b.md) and [measurement method](docs/perf.md). Use `Tools/view.ps1 -Path Controls -Name ControlTest -Presented` for a Development input check. Use `-Path Gallery` or `-Path District` with distinct names to inspect two sets of eleven cameras. Review clips use FFmpeg from PATH. The native game does not use FFmpeg.
 
-This first milestone contains one finished market block. Atmospheric density responds to rain intensity. Moving rain, traffic and the film belong to the later milestones. The drone is a free camera and can enter solids. Shops are scenery. Unshadowed local lights can bleed around thin walls. Small wires, distant characters on signs and edges reflected in puddles can shimmer.
+This district milestone contains 120 building plots. The working streets end at amber barricades. The more distant skyline has simpler geometry. Atmospheric density responds to rain intensity. Moving rain, traffic and the film belong to the later milestones. The drone is a free camera and can enter solids. Shops are scenery. Unshadowed local lights can bleed around thin walls. Small wires, distant characters on signs and edges reflected in puddles can shimmer.

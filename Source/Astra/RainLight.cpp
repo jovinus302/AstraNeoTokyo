@@ -11,7 +11,7 @@ ARainLight::ARainLight()
     Fill = CreateDefaultSubobject<USkyLightComponent>(TEXT("Overcast"));
     Fill->SetupAttachment(RootComponent);
     Fill->SetMobility(EComponentMobility::Movable);
-    Fill->SkyDistanceThreshold = 53000.f;
+    Fill->SkyDistanceThreshold = 210000.f;
     Fill->bRealTimeCapture = false;
     Fill->Intensity = 1.61f;
     Fill->bLowerHemisphereIsBlack = true;
@@ -33,9 +33,10 @@ ARainLight::ARainLight()
     Haze->SetupAttachment(RootComponent);
     Haze->SetMobility(EComponentMobility::Movable);
     Haze->FogDensity = .118f;
-    Haze->FogHeightFalloff = .059f;
+    Haze->FogHeightFalloff = .036f;
     Haze->FogInscatteringLuminance = FLinearColor(.055f,.113f,.207f);
     Haze->FogMaxOpacity = .975f;
+    Haze->FogCutoffDistance = 246000.f;
     Haze->StartDistance = 470.f;
     Haze->bEnableVolumetricFog = true;
     Haze->VolumetricFogDistance = 9600.f;

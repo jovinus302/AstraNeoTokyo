@@ -94,7 +94,13 @@ void ARainWalker::ToggleFlight(APlayerController* PC)
         const FVector Above(GetActorLocation().X,GetActorLocation().Y,400.);
         FHitResult Hit;
         const FCollisionQueryParams Query(SCENE_QUERY_STAT(AstraLanding),false,this);
-        if (GetWorld()->LineTraceSingleByChannel(Hit,Above,Above-FVector(0,0,500.),ECC_Visibility,Query) && Hit.ImpactPoint.Z<35.)
+        bool WithinStreet = true;
+        for (TActorIterator<ARainDistrict> It(GetWorld());It;++It)
+        {
+            const int32 Rings = It->DistrictRings;
+            WithinStreet = FMath::Abs(Above.X)<(Rings+.5)*8000.+341. && FMath::Abs(Above.Y)<(Rings+1)*6400.-466.;
+        }
+        if (WithinStreet && GetWorld()->LineTraceSingleByChannel(Hit,Above,Above-FVector(0,0,500.),ECC_Visibility,Query) && Hit.ImpactPoint.Z<35.)
         {
             const FVector Try = Hit.ImpactPoint + FVector(0,0,93.);
             if (!GetWorld()->OverlapBlockingTestByChannel(Try,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(29.f,88.f),Query))
@@ -209,7 +215,15 @@ void ARainWalker::Tick(float Dt)
     AddMovementInput(Right,float(Held(EKeys::D))-float(Held(EKeys::A)));
     if (bDrone)
     {
-        AddMovementInput(FVector::UpVector,float(Held(EKeys::SpaceBar)||Held(EKeys::E))-float(Held(EKeys::LeftControl)||Held(EKeys::Q)));
+        // Protect the lens at pavement level while keeping noclip for street-to-roof flight.
+        const FVector P = GetActorLocation();
+        if (P.Z< -38.)
+        {
+            SetActorLocation(FVector(P.X,P.Y,-38.),false,nullptr,ETeleportType::TeleportPhysics);
+            Move->Velocity.Z = FMath::Max(0.,Move->Velocity.Z);
+        }
+        const bool Descend = P.Z> -37. && (Held(EKeys::LeftControl) || Held(EKeys::Q));
+        AddMovementInput(FVector::UpVector,float(Held(EKeys::SpaceBar)||Held(EKeys::E))-float(Descend));
     }
     else if (GetActorLocation().Z < -240.)
     {
@@ -250,7 +264,7 @@ void ARainWalker::UpdateCheck(float Dt)
 #endif
         return;
     }
-    const bool Gallery = Check==TEXT("Gallery");
+    const bool Gallery = Check==TEXT("Gallery") || Check==TEXT("District");
     if (Gallery)
     {
         CheckDuration = 11*52;
@@ -283,7 +297,7 @@ void ARainWalker::CheckCamera(FMinimalViewInfo& Result) const
         Result.Rotation = FRotator(-38,1,0);
         Result.FOV = 80.f;
     }
-    else if (Check==TEXT("Gallery"))
+    else if (Check==TEXT("Gallery") || Check==TEXT("District"))
     {
         struct FPicture { FVector Eye; FRotator Rotation; float LensAngle; };
         static const FPicture Pictures[] = {
@@ -299,7 +313,21 @@ void ARainWalker::CheckCamera(FMinimalViewInfo& Result) const
             {{16.,-1.,137.},{-31,-14,0},83},
             {{-37.,0.,314.},{-21.,26.,0},83}
         };
-        const FPicture& Shot = Pictures[ViewIndex];
+        static const FPicture District[] = {
+            {{38.3,2.8,1.42},{8.,98.,0},76},
+            {{34.7,12.35,12.3},{-1.,79.,0},84},
+            {{88.,66.,1.58},{4.,163.,0},71},
+            {{80.12,54.6,1.79},{3.,-89.,0},78},
+            {{153.3,-64.,1.59},{1.,-3.,0},77},
+            {{-37.04,3.11,2.34},{9.,-116.,0},87},
+            {{8.19,32.08,1.67},{4.,7.,0},73},
+            {{0.,2.,93.},{-13.,-33.,0},82},
+            {{42.7,-1.4,247.},{-31.,92.,0},76},
+            {{-55.,-2.1,302.},{-4.7,21.,0},73},
+            {{-110.,-75.,385.},{-35.,39.,0},74}
+        };
+        static_assert(UE_ARRAY_COUNT(Pictures)==UE_ARRAY_COUNT(District) && UE_ARRAY_COUNT(District)==11);
+        const FPicture& Shot = Check==TEXT("District") ? District[ViewIndex] : Pictures[ViewIndex];
         Result.Location = Shot.Eye*100.;
         Result.Rotation = Shot.Rotation;
         Result.FOV = Shot.LensAngle;
@@ -340,6 +368,7 @@ void ARainWalker::CalcCamera(float Dt, FMinimalViewInfo& Result)
 {
     Super::CalcCamera(Dt,Result);
     if (IsChecking()) CheckCamera(Result);
+    else if (bDrone) Result.Location.Z = FMath::Max(31.,Result.Location.Z);
 }
 
 void ARainHUD::DrawHUD()

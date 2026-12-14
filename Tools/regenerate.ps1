@@ -1,5 +1,5 @@
 param(
-    [int]$Seed=620431, [ValidateRange(0,6)][int]$Rings=0,
+    [int]$Seed=620431, [ValidateRange(0,6)][int]$Rings=2,
     [switch]$AllArt, [switch]$ReuseStudio, [switch]$BlendFile, [switch]$Package
 )
 . "$PSScriptRoot\env.ps1"

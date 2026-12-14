@@ -38,3 +38,19 @@ High averaged 16.97 ms GPU time, including a 7.34 ms graphics-queue Lumen reflec
 ### Street gate
 
 After the second detail and exposure review, the [m-a run](measurements/ATag.json) captured 2,484 frames in 44.985 s at 71% with High GI. The final frame interval averaged 18.110 ms (55.22 fps), with a 32.240 ms slowest percentile (31.02 fps), 30.865 ms P99 and 48.195 ms worst. Two frames exceeded 33.33 ms. [Application counters](measurements/ATag.csv) peaked at 2,187 MiB and [board readings](measurements/ATag-board.csv) at 4,583 MiB across 221 observations. Local memory has room, while long frames are close to the time limit.
+
+## B · District and reflection resolution
+
+These three packaged runs share the original 45 s path, 71% TSR, software Lumen High, the same VSync setting and the 86% atmosphere. The last two use the same build, B2. Only the reflection trace resolution changed between them.
+
+| Run | Samples | Mean ms / fps | Slowest 1% ms / fps | P99 ms | Local peak MiB | Total peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| [First expansion](measurements/B1Perf.json) | 2,381 | 18.896 / 52.92 | 28.809 / 34.71 | 27.957 | 2,238 | 3,920 |
+| [B2 full trace](measurements/B2Perf.json) | 2,142 | 21.004 / 47.61 | 33.446 / 29.90 | 31.892 | 2,240 | 4,766 |
+| [B2 downsample 2](measurements/B2Down.json) | 2,768 | 16.253 / 61.53 | 26.753 / 37.38 | 25.902 | 2,207 | 4,635 |
+
+[Full trace counters](measurements/B2Perf.csv) show 9.59 ms in graphics-queue Lumen reflections. [Factor 2](measurements/B2Down.csv) used 4.19 ms, taking the count above 33.33 ms from eight to zero. In the [same-camera crop](checks/b/reflect.jpg) the lower view has softer shapes inside the reflections and similar colour, length and breakup. Use factor 2, apply some of the saving to 75% TSR for the fine sign and cable detail, and retain the remainder for weather and traffic. Adjust with `-Exec "r.Lumen.Reflections.DownsampleFactor 1,r.ScreenPercentage 71"` on the benchmark script to revisit the sharper setting.
+
+### District gate
+
+The [m-b run](measurements/BTag.json) confirmed 75% input, High GI and downsample 2. In 44.985 seconds it delivered 2,602 frames at 17.288 ms mean (57.84 fps). P99 was 19.705 ms, the slowest 1% averaged 20.876 ms (47.90 fps) and one frame reached 34.867 ms. [Local accounting](measurements/BTag.csv) peaked at 2,257 MiB and [total board use](measurements/BTag-board.csv) at 4,341 MiB. The graphics queue reported a 4.97 ms Lumen reflection mean. The final gate also includes different skyline geometry, lighting and the new service links. The controlled B2 measurements above isolate the change in tracing resolution.

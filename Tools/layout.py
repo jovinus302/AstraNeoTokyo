@@ -17,7 +17,7 @@ def build(u, editor, actors):
         a.set_actor_label(label)
         return a
     seed = int(os.getenv("ASTRA_SEED","620431"))
-    rings = int(os.getenv("ASTRA_RINGS","0"))
+    rings = int(os.getenv("ASTRA_RINGS","2"))
     u.log(f"Astra build seed {seed} radius {rings}")
     district = spawn(u.RainDistrict,"Rain Line | Bazaar")
     count = district.bake(seed,rings)
