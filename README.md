@@ -6,7 +6,9 @@ An explorable district at 02:00 in heavy rain. Follow the moving jellyfish towar
 
 ## Play
 
-Open **[`Builds\Windows\Astra.exe`](Builds/Windows/Astra.exe)** in this checkout. Keep the Windows directory together. This is a Win64 Development build of Unreal Engine 5.9.0 using D3D12 SM6. The default window is 1920 × 1080. It uses 75% TSR, software Lumen for indirect lighting and reflections, Nanite, wet Substrate surfaces, volumetric fog and Niagara.
+**Download:** get `AstraRainLine-Win64.zip` (about 840 MB) from the [m-d release](https://github.com/jovinus302/AstraNeoTokyo/releases/tag/m-d), extract it and open `AstraRainLine\Astra.exe`. No Unreal install is needed. Cloning this repository gives the source project, not the packaged game.
+
+In a local working copy that was packaged with the steps below, open **[`Builds\Windows\Astra.exe`](Builds/Windows/Astra.exe)**. Keep the Windows directory together. This is a Win64 Development build of Unreal Engine 5.9.0 using D3D12 SM6. The default window is 1920 × 1080. It uses 75% TSR, software Lumen for indirect lighting and reflections, Nanite, wet Substrate surfaces, volumetric fog and Niagara.
 
 The [45-second flight](docs/perf.md) on this machine’s RTX 3050 6 GB averaged **41.55 fps** with a **33.60 fps 1% low**. At 86% rain peak memory was 4,137 MiB across the board, including the desktop.
 
